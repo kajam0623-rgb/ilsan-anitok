@@ -876,24 +876,28 @@ seo(/(\{\{ classGroups \}\}\s*<\/div>\s*<\/section>)/, (_, a) => a + '\n\n  ' + 
 // 사람이 적다. 그 앞에 문턱이 낮은 창구를 둔다: 평소 그린 그림 1장을 보내면 원장이
 // 직접 3줄로 답한다. 상담도 예약도 필요 없다는 점을 첫 문장에 둔다.
 //
-// 보내는 길은 학원이 이미 쓰는 번호 하나뿐이다(tel:031-994-3134 · 문자). 카카오톡
-// 채널은 아직 없다 — 없는 채널을 지어내지 않고, 주소가 생기면 아래 FEEDBACK.kakao
-// 한 줄만 넣으면 카톡 버튼이 그때 나가도록 자리만 비워 둔다.
+// 전화 버튼은 학원 대표번호(031-994-3134) 그대로 두고, 첨삭·테스트 신청 문자는
+// 원장 휴대폰(010-2492-2001)으로 바로 오게 한다(2026-11-29 원장 지시).
+// 카카오톡 채널은 아직 없다 — 없는 채널을 지어내지 않고, 주소가 생기면 아래
+// FEEDBACK.kakao 한 줄만 넣으면 카톡 버튼이 그때 나가도록 자리만 비워 둔다.
 const FEEDBACK = {
   telText: '031-994-3134',
   telHref: 'tel:0319943134',
+  smsText: '010-2492-2001',
+  smsNumber: '01024922001',
   // 문자 앱이 열리며 이 문장이 본문에 미리 들어간다. 사진은 사람이 직접 붙인다.
   smsBody: '그림 첨삭 신청합니다.\n이름 / 학년 : \n그림 : (사진 1장 첨부)',
   kakao: null,
 };
 // ?&body= : 안드로이드는 ? 뒤의 body 를, 아이폰은 & 뒤의 body 를 읽는다.
-const smsHref = 'sms:0319943134?&body=' + encodeURIComponent(FEEDBACK.smsBody);
+const smsHref = `sms:${FEEDBACK.smsNumber}?&body=` + encodeURIComponent(FEEDBACK.smsBody);
 const FB_TEL = escHtml(FEEDBACK.telText);
+const FB_SMS = escHtml(FEEDBACK.smsText);
 const FB_ROW =
   'display:flex;gap:14px;padding:13px 0;border-top:1px solid rgba(255,255,255,.08)';
 const FB_STEPS = [
   ['01', '그림 한 장', '스케치, 낙서, 아이패드 그림 모두 괜찮습니다.'],
-  ['02', '문자로 보내기', `${FB_TEL} 로 사진과 함께 이름·학년을 적어 주세요.`],
+  ['02', '문자로 보내기', `${FB_SMS} 로 사진과 함께 이름·학년을 적어 주세요.`],
   ['03', '3줄 피드백', '잘하고 있는 것, 고칠 한 가지, 다음에 그려 볼 것.'],
 ];
 const FB_LINES = [

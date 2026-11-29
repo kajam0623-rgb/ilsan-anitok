@@ -282,9 +282,10 @@
       <div class="cta">
         <h3>커리큘럼·수강료표와<br>그림 1장 피드백 받기</h3>
         <p>아래 버튼을 누르면 문자 앱이 열리며 이 결과가 본문에 들어갑니다.
-          커리큘럼·수강료표를 보내 드리고, 그림 1장을 함께 보내 주시면 원장이 직접 3줄로 피드백을 드립니다.</p>
+          커리큘럼·수강료표를 보내 드리고, 그림 1장을 함께 보내 주시면 원장이 직접 3줄로 피드백을 드립니다.<br>
+          문자 앱이 열리지 않으면 <b>010-2492-2001</b> 로 보내 주세요.</p>
         <div class="acts">
-          <a class="btn btn-pri" id="smsMain" href="sms:0319943134" data-cta="test_sms" data-loc="test-result">문자로 신청하기 →</a>
+          <a class="btn btn-pri" id="smsMain" href="sms:01024922001" data-cta="test_sms" data-loc="test-result">문자로 신청하기 →</a>
         </div>
         <div class="subs">
           <a class="btn btn-gho" href="https://booking.naver.com/booking/6/bizes/626887/items/4216506" target="_blank" rel="noopener" data-cta="booking" data-loc="test-result">네이버 예약</a>
@@ -314,7 +315,8 @@
 (function(){
   'use strict';
 
-  var TEL = '0319943134';
+  // 신청 문자는 원장 휴대폰으로 바로 온다. 전화 버튼(tel:)은 학원 대표번호 그대로.
+  var SMS = '01024922001';
   var REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ── 질문 ────────────────────────────────────────────────────────────────
@@ -672,7 +674,7 @@
       + '· 추천 반 : ' + cls.name + ' (' + cls.who + ')\n'
       + '· 이름 / 학년 : \n'
       + '커리큘럼과 수강료표를 받고 싶습니다. 그림 1장도 함께 보내겠습니다.';
-    $('smsMain').href = 'sms:' + TEL + '?&body=' + encodeURIComponent(body);
+    $('smsMain').href = 'sms:' + SMS + '?&body=' + encodeURIComponent(body);
     $('smsMain').setAttribute('data-result', key + ':' + a.field);
 
     window.__summary = '[일산애니톡 1분 진로 테스트]\n유형: ' + type.tag + ' ' + type.name
