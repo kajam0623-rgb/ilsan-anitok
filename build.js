@@ -1333,6 +1333,9 @@ if (GA_ID) {
     'var h=a.getAttribute("href")||"",loc=a.getAttribute("data-loc")||"body";' +
     'if(h.indexOf("tel:")===0){gtag("event","tel_click",{location:loc,link_url:h});return}' +
     'var c=a.getAttribute("data-cta")||"";' +
+    // 문자로 그림·결과를 보내는 버튼(2026-11-29). 전화와 같은 자리에서 한 번 세고,
+    // 어떤 버튼이었는지는 아래 cta_click 이 cta_type 으로 함께 남긴다.
+    'if(h.indexOf("sms:")===0){gtag("event","sms_click",{cta_type:c||"sms",location:loc,link_url:h});}' +
     'if(h.indexOf("booking.naver.com")>-1){gtag("event","naver_booking_click",' +
     '{cta_type:c||"booking",location:loc,link_url:a.href});}' +
     'if(!c)return;' +
