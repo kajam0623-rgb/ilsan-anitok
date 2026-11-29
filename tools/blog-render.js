@@ -603,6 +603,9 @@ const authoredLastmod = (() => {
 const newest = posts.reduce((a, p) => (p.meta.date > a ? p.meta.date : a), '');
 const urls = [
   { loc: SITE + '/', pri: '1.0', lastmod: authoredLastmod },
+  // 1분 진로 테스트(/test/). 손으로 만든 페이지라 글이 늘어도 바뀌지 않는다.
+  // 이 목록에 두지 않으면 글을 하나 올릴 때마다 사이트맵에서 빠진다.
+  { loc: SITE + '/test/', pri: '0.9' },
   { loc: SITE + '/blog/', pri: '0.8', lastmod: newest || null },
   ...posts.map((p) => ({ loc: SITE + '/blog/' + p.meta.slug + '/', pri: '0.7', lastmod: p.meta.date })),
 ];

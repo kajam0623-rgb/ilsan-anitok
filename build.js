@@ -430,6 +430,19 @@ const navLinks = [...template.matchAll(/<a href="([^"]+)" data-nav="1"[^>]*>([^<
   label: m[2],
 }));
 
+// 폰 메뉴에는 새로 만든 두 창구를 직접 넣는다(2026-11-29). 상단 내비는 여덟 칸이라
+// 더 넣으면 줄이 넘치지만, 메뉴 시트는 스크롤되므로 여기가 폰에서 찾아가는 자리다.
+// '오시는 길' 앞 — 방문보다 먼저 시도할 수 있는 가벼운 행동을 위에 둔다.
+{
+  const at = navLinks.findIndex((l) => l.href === '#visit');
+  navLinks.splice(
+    at < 0 ? navLinks.length : at,
+    0,
+    { href: '#feedback', label: '그림 1장 무료 첨삭' },
+    { href: '/test/', label: '1분 진로 테스트' }
+  );
+}
+
 if (navLinks.length) {
   const items = navLinks
     .map(
@@ -829,6 +842,9 @@ const midBand =
   '<div style="font-size:clamp(22px,2.4vw,30px);font-weight:800;letter-spacing:-.04em;line-height:1.35;word-break:keep-all">' +
   '어느 반이 맞을지, 수업으로 먼저 확인해 보세요</div>' +
   `<p style="margin:10px 0 0;font-size:15px;color:rgba(255,255,255,.88);word-break:keep-all">${escHtml(TRIAL_NOTE)}</p>` +
+  // 반을 고르는 띠에 1분 테스트로 가는 길을 하나 둔다(2026-11-29). 수업과목을
+  // 읽고도 '우리 아이가 어느 반인지' 모르는 사람이 여기서 멈춘다.
+  '<a href="/test/" data-cta="test" data-loc="classes-band" style="display:inline-flex;align-items:center;gap:6px;margin-top:12px;font-size:14px;font-weight:700;color:#FFFFFF;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px">1분 진로 테스트로 우리 아이 반 찾기 →</a>' +
   '</div>' +
   '<div style="display:flex;flex-wrap:wrap;gap:10px">' +
   '<a href="{{ bookingUrl }}" target="_blank" rel="noopener" data-cta="trial" data-loc="classes-band" ' +
@@ -854,6 +870,102 @@ if (seminarOn) {
   seoEdits++;
 }
 seo(/(\{\{ classGroups \}\}\s*<\/div>\s*<\/section>)/, (_, a) => a + '\n\n  ' + midBand);
+
+// ── 그림 1장 무료 첨삭 (2026-11-29) ────────────────────────────────────────────
+// "방문 상담 예약" 자체가 학생에게도 학부모에게도 부담이라 예약 버튼을 눌러 본
+// 사람이 적다. 그 앞에 문턱이 낮은 창구를 둔다: 평소 그린 그림 1장을 보내면 원장이
+// 직접 3줄로 답한다. 상담도 예약도 필요 없다는 점을 첫 문장에 둔다.
+//
+// 보내는 길은 학원이 이미 쓰는 번호 하나뿐이다(tel:031-994-3134 · 문자). 카카오톡
+// 채널은 아직 없다 — 없는 채널을 지어내지 않고, 주소가 생기면 아래 FEEDBACK.kakao
+// 한 줄만 넣으면 카톡 버튼이 그때 나가도록 자리만 비워 둔다.
+const FEEDBACK = {
+  telText: '031-994-3134',
+  telHref: 'tel:0319943134',
+  // 문자 앱이 열리며 이 문장이 본문에 미리 들어간다. 사진은 사람이 직접 붙인다.
+  smsBody: '그림 첨삭 신청합니다.\n이름 / 학년 : \n그림 : (사진 1장 첨부)',
+  kakao: null,
+};
+// ?&body= : 안드로이드는 ? 뒤의 body 를, 아이폰은 & 뒤의 body 를 읽는다.
+const smsHref = 'sms:0319943134?&body=' + encodeURIComponent(FEEDBACK.smsBody);
+const FB_TEL = escHtml(FEEDBACK.telText);
+const FB_ROW =
+  'display:flex;gap:14px;padding:13px 0;border-top:1px solid rgba(255,255,255,.08)';
+const FB_STEPS = [
+  ['01', '그림 한 장', '스케치, 낙서, 아이패드 그림 모두 괜찮습니다.'],
+  ['02', '문자로 보내기', `${FB_TEL} 로 사진과 함께 이름·학년을 적어 주세요.`],
+  ['03', '3줄 피드백', '잘하고 있는 것, 고칠 한 가지, 다음에 그려 볼 것.'],
+];
+const FB_LINES = [
+  ['잘하고 있는 것', '얼굴 비율과 눈·코·입 위치가 안정적입니다.'],
+  ['고칠 한 가지', '어깨에서 팔로 이어지는 선이 힘없이 떨어집니다. 팔 길이를 먼저 잡아 보세요.'],
+  ['다음 한 장', '전신 1장. 지금 단계에서는 인체 비율 연습이 가장 빠릅니다.'],
+];
+const feedbackSection =
+  '<section id="feedback" style="position:relative;overflow:hidden;background:#0B0B0D;' +
+  'padding:clamp(96px,11vw,150px) clamp(20px,4vw,48px);scroll-margin-top:64px">' +
+  // 붉은 기운은 오른쪽 위에서만 번지게 둔다. 카드 글자를 읽는 자리에는 닿지 않는다.
+  '<div aria-hidden="true" style="position:absolute;top:-260px;right:-200px;width:640px;height:640px;' +
+  'border-radius:50%;background:radial-gradient(circle,rgba(189,13,22,.28) 0%,rgba(189,13,22,0) 68%);pointer-events:none"></div>' +
+  '<div style="position:relative;max-width:1200px;margin:0 auto">' +
+  '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:clamp(34px,5vw,76px);align-items:center">' +
+  '<div style="text-align:left">' +
+  '<div style="font-size:12px;font-weight:800;letter-spacing:.22em;color:#FF3B45">FREE FEEDBACK</div>' +
+  '<h2 style="margin:14px 0 0;font-size:clamp(28px,3.4vw,44px);line-height:1.24;letter-spacing:-.045em;font-weight:800;word-break:keep-all">그림 1장이면<br>충분합니다</h2>' +
+  '<p style="margin:18px 0 0;font-size:clamp(15px,1.35vw,17px);line-height:1.8;color:#C9C9C9;word-break:keep-all">' +
+  '평소에 그린 그림 1장을 문자로 보내 주세요. 원장이 직접 보고 <b style="color:#FFFFFF">3줄로 답장</b>을 드립니다. ' +
+  '상담 예약도, 학원 방문도 필요 없습니다.</p>' +
+  '<div style="margin-top:26px">' +
+  FB_STEPS.map(
+    ([n, t, d]) =>
+      `<div style="${FB_ROW}">` +
+      `<div style="flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:rgba(189,13,22,.16);border:1px solid rgba(189,13,22,.5);color:#FF5B63;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center">${n}</div>` +
+      `<div style="min-width:0"><div style="font-size:15px;font-weight:800;color:#FFFFFF">${t}</div>` +
+      `<div style="margin-top:3px;font-size:14px;line-height:1.65;color:#9A9A9A;word-break:keep-all">${d}</div></div></div>`
+  ).join('') +
+  '</div>' +
+  '<div style="margin-top:30px" data-fbbtns="1">' +
+  `<a href="${smsHref}" data-cta="feedback" data-loc="feedback" style="display:inline-flex;align-items:center;gap:8px;padding:16px 28px;background:#BD0D16;color:#FFFFFF;font-size:16px;font-weight:800;border-radius:999px;text-decoration:none">문자로 그림 보내기 →</a>` +
+  `<a href="${FEEDBACK.telHref}" data-cta="tel" data-loc="feedback" style="display:inline-flex;align-items:center;gap:8px;padding:16px 26px;border:1px solid rgba(255,255,255,.3);color:#FFFFFF;font-size:16px;font-weight:700;border-radius:999px;text-decoration:none">${FB_TEL}</a>` +
+  (FEEDBACK.kakao
+    ? `<a href="${escHtml(FEEDBACK.kakao)}" target="_blank" rel="noopener" data-cta="kakao" data-loc="feedback" style="display:inline-flex;align-items:center;gap:8px;padding:16px 26px;background:#FEE500;color:#191919;font-size:16px;font-weight:800;border-radius:999px;text-decoration:none">카카오톡으로 보내기 →</a>`
+    : '') +
+  '</div>' +
+  '<p style="margin:14px 0 0;font-size:13.5px;line-height:1.7;color:#8C8C8C;word-break:keep-all">' +
+  '문자 앱이 열리면 사진을 첨부해 보내 주세요. 답장은 같은 번호로 드립니다.</p>' +
+  '</div>' +
+  // 답장이 어떻게 생겼는지 미리 보여 준다. 무료 첨삭이 무엇을 주는지 모르면 누르지 않는다.
+  '<div style="background:#131317;border:1px solid rgba(255,255,255,.08);border-radius:22px;padding:clamp(24px,3vw,34px);text-align:left;box-shadow:0 30px 70px rgba(0,0,0,.45)">' +
+  '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px">' +
+  '<span style="font-size:12px;font-weight:800;letter-spacing:.16em;color:#FF3B45">이런 답장이 갑니다</span>' +
+  '<span style="font-size:11px;font-weight:700;letter-spacing:.1em;color:#77777C;border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:3px 9px">예시</span>' +
+  '</div>' +
+  FB_LINES.map(
+    ([k, v]) =>
+      '<div style="margin-top:18px;padding-top:18px;border-top:1px solid rgba(255,255,255,.07)">' +
+      `<div style="font-size:12px;font-weight:800;color:#8C8C8C;letter-spacing:.02em">${k}</div>` +
+      `<div style="margin-top:6px;font-size:15px;line-height:1.75;color:#EDEDED;word-break:keep-all">${v}</div></div>`
+  ).join('') +
+  '<p style="margin:20px 0 0;font-size:13px;line-height:1.65;color:#77777C;word-break:keep-all">' +
+  '학생이 그린 그림이면 무엇이든 됩니다. 잘 그린 그림이 아니어도 괜찮습니다.</p>' +
+  '</div>' +
+  '</div>' +
+  // 다음 행동이 '어느 반인지' 모르는 사람을 위한 1분 테스트로 이어진다.
+  '<a href="/test/" data-cta="test" data-loc="feedback" data-fbtest="1" style="margin-top:clamp(34px,4vw,52px);padding:clamp(22px,2.6vw,30px) clamp(22px,3vw,34px);background:#15151A;border:1px solid rgba(255,255,255,.09);border-radius:18px;color:#FFFFFF;text-decoration:none">' +
+  '<span style="flex:1 1 320px;min-width:0;text-align:left">' +
+  '<span style="display:block;font-size:12px;font-weight:800;letter-spacing:.16em;color:#FF3B45">1분 진로 테스트</span>' +
+  '<span style="display:block;margin-top:8px;font-size:clamp(17px,1.8vw,21px);font-weight:800;letter-spacing:-.03em;line-height:1.4;word-break:keep-all">어느 반부터 시작할지 모르겠다면, 5문항으로 확인해 보세요</span>' +
+  '<span style="display:block;margin-top:6px;font-size:14px;line-height:1.7;color:#9A9A9A;word-break:keep-all">학년과 목표, 관심 분야에 맞는 반과 준비 순서를 알려 드립니다.</span>' +
+  '</span>' +
+  '<span style="flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;padding:14px 24px;border:1px solid rgba(255,255,255,.28);border-radius:999px;font-size:15px;font-weight:800;white-space:nowrap">테스트 시작하기 →</span>' +
+  '</a></div></section>';
+// 수업과정(6단계)을 다 본 자리, 질문과 답 앞. 학원을 판단하려는 사람이 마지막으로
+// 멈추는 지점이라 여기에 둔다.
+seo(
+  /<section id="faq" style="background:#0F0F11;padding:clamp\(115px,14\.4vw,198px\) clamp\(20px,4vw,48px\)">/,
+  (m) => feedbackSection + '\n\n  ' + m
+);
+if (!template.includes('id="feedback"')) throw new Error('무료 첨삭: 섹션을 넣지 못했다');
 
 // 버튼 줄 모양. 인라인 스타일이 아니라 머리말의 규칙으로 준다 — 이 줄은 React 가
 // 다시 그리는 트리 안에 있어 인라인 값은 재렌더링 때 템플릿 값으로 되돌아간다.
@@ -906,6 +1018,29 @@ const heroBarCss =
   'html[data-seminar-over] [data-herobar] [data-hb=sub]{background:#BD0D16;border-color:#BD0D16;box-shadow:0 10px 30px rgba(189,13,22,.38)}' +
   '</style>';
 seo(/<\/head>/i, () => heroBarCss + '</head>');
+
+// 무료 첨삭 칸의 모양. 폰에서는 카드 안의 제목과 버튼이 한 줄에 서지 못하고
+// 제목이 카드 밖으로 넘쳤다(390px 실측) — 좁은 화면에서는 flex 를 풀고 쌓는다.
+// 인라인 스타일로는 미디어쿼리를 쓸 수 없어 규칙으로 준다.
+const feedbackCss =
+  '<style>' +
+  '#feedback [data-fbtest]{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 24px}' +
+  // 사이트의 버튼 링크가 a{white-space:nowrap} 을 걸어 두어, 카드 안 문장까지 한 줄로
+  // 늘어나 폰에서 카드 밖으로 나갔다. 카드 안에서는 다시 줄바꿈을 허용한다.
+  '#feedback [data-fbtest],#feedback [data-fbtest] *{white-space:normal}' +
+  '#feedback [data-fbtest]>span:first-child{flex:1 1 320px;min-width:0}' +
+  '#feedback [data-fbtest]>span:last-child{flex:0 0 auto;white-space:nowrap}' +
+  '#feedback [data-fbbtns]{display:flex;flex-wrap:wrap;gap:10px}' +
+  '#feedback [data-fbbtns] a{white-space:nowrap}' +
+  '@media (max-width:600px){' +
+  '#feedback [data-fbtest]{display:block!important}' +
+  '#feedback [data-fbtest]>span:first-child{display:block;flex:none;width:100%}' +
+  '#feedback [data-fbtest]>span:last-child{margin-top:18px}' +
+  '#feedback [data-fbbtns]{display:grid!important;gap:10px}' +
+  '#feedback [data-fbbtns] a{width:100%;justify-content:center}' +
+  '}' +
+  '</style>';
+seo(/<\/head>/i, () => feedbackCss + '</head>');
 // 히어로를 60% 넘게 지나면 <html data-pasthero> 를 단다. 위 규칙이 이 속성으로 폰의
 // 고정 줄을 '설명회 · 체험 버튼' 과 '반 바로가기' 사이에서 바꿔 끼운다. #top 은 React
 // 가 스크립트보다 늦게 그리므로 매번 찾는다.
