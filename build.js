@@ -106,6 +106,88 @@ const SEMINAR = {
   ],
 };
 
+// ── 상담·신청 통로 (2026-11-30) ──────────────────────────────────────────────
+// 광고는 24시간 나가는데 학원 전화는 화~금 13~22시 · 토 11~18시에만 받고 일·월은
+// 휴무다. 그런데 사이트의 버튼은 전부 '네이버 예약(무료상담)' 상품 하나로만 가
+// 있어서, 일·월에 광고를 보고 들어온 학부모는 "예약 가능한 날짜가 없습니다"를
+// 보고 나간다(2026-11-30 진단: 예약 5 + 체험 2 + 설명회 2 = 9곳이 같은 상품).
+// 그래서 예약 옆에 전화와 문자를 같은 무게로 세운다. 문자는 일·월에도 쌓이고
+// 원장 휴대폰(010-2492-2001)으로 바로 온다(2026-11-29 원장 지시).
+// 무료 체험 전용 예약 상품 주소. 네이버 예약에 체험 상품이 생기면 이 한 줄만
+// 채운다. 비어 있으면 지금처럼 상담 상품({ { bookingUrl } })으로 보낸다.
+const TRIAL_URL = null;
+
+const CONTACT = {
+  telText: '031-994-3134',
+  telHref: 'tel:0319943134',
+  smsText: '010-2492-2001',
+  smsNumber: '01024922001',
+  // 네이버 톡톡. 플레이스(place 1650678101) 하단 '톡톡' 버튼이 실제로 여는 주소를
+  // 그대로 옮겼다(2026-11-30 확인 — talk.naver.com/ct/w4rn5j → 채널명 '애니톡
+  // 만화애니웹툰학원'). 저장소에는 톡톡 주소가 없었고, 없는 채널을 지어내지 않는다는
+  // 원칙은 그대로다. 채널이 바뀌면 이 한 줄만 고친다.
+  talk: 'https://talk.naver.com/ct/w4rn5j',
+  hours: '화~금 13:00~22:00 · 토 11:00~18:00',
+  closed: '일·월 휴무',
+};
+// ?&body= : 안드로이드는 ? 뒤의 body 를, 아이폰은 & 뒤의 body 를 읽는다.
+const smsTo = (body) => `sms:${CONTACT.smsNumber}?&body=` + encodeURIComponent(body);
+
+// ── 수강료 (2026-11-30) ───────────────────────────────────────────────────────
+// 학부모가 상담 전에 가장 먼저 묻는 것이 수강료인데, 사이트에는 '수강료 · 만원 ·
+// 가격'이 한 글자도 없었다(2026-11-30 진단). 금액은 이미 공개된 곳에서 그대로
+// 옮긴다 — 새로 정하지 않는다.
+//   주니어반   : 블로그 글 두 편(초·중등 안내, 운정 안내)의 주 1·2·3회 12·20·28만원
+//   성인취미반 : 블로그 글(직장인 디지털드로잉)의 주 2회 23만원
+//   고등부     : 네이버 블로그 프로필 · 당근 프로필의 고1 50만 · 고2 60만 · 입시 78만
+// 금액이 바뀌면 이 배열만 고친다. 표와 자주 묻는 질문이 모두 여기서 나오고, 빌드가
+// 두 곳의 금액이 서로 어긋나지 않는지 마지막에 검사한다.
+const TUITION = [
+  {
+    key: 'junior',
+    name: '주니어반',
+    who: '초3 ~ 중3',
+    note: '1회 2시간 수업',
+    rows: [
+      ['주 1회', '월 4회 · 8시간', '월 12만원'],
+      ['주 2회', '월 8회 · 16시간', '월 20만원'],
+      ['주 3회', '월 12회 · 24시간', '월 28만원'],
+    ],
+  },
+  {
+    key: 'hobby',
+    name: '성인취미반',
+    who: '대학생 · 직장인',
+    note: '웹툰 · 디지털드로잉 · 일러스트 중 선택',
+    rows: [['주 2회', '월 8시간', '월 23만원']],
+  },
+  {
+    key: 'high',
+    name: '고등부',
+    who: '고1 ~ 고3 · N수',
+    note: '학년별 월 수강료',
+    rows: [
+      ['고1', '', '월 50만원'],
+      ['고2', '', '월 60만원'],
+      ['고3 · N수 (입시반)', '', '월 78만원'],
+    ],
+  },
+];
+// 자주 묻는 질문(화면 · FAQPage 구조화 데이터)이 쓰는 한 문장. 아래 표와 같은
+// 숫자를 손으로 한 번 더 적는 대신 이 문장을 두 곳이 같이 쓴다.
+const TUITION_ANSWER =
+  '주니어반(초3~중3)은 1회 2시간 기준으로 주 1회 월 12만원, 주 2회 월 20만원, 주 3회 월 28만원입니다. ' +
+  '성인취미반은 주 2회 월 23만원, 고등부는 고1 월 50만원 · 고2 월 60만원 · 고3·N수(입시반) 월 78만원입니다. ' +
+  '반 편성과 기간 할인에 따라 달라질 수 있어, 등록 전 상담에서 지금 기준을 한 번 더 확인해 드립니다.';
+// 표와 질문 답의 금액이 서로 어긋나지 않는지 빌드에서 확인한다. 한쪽만 고치면
+// 그 자리에서 멈춘다(사이트에 숫자를 올리면서 두 곳이 달라지면 바로 신뢰 문제다).
+{
+  const inAnswer = new Set(TUITION_ANSWER.match(/\d+만원/g) || []);
+  const inTable = new Set(TUITION.flatMap((g) => g.rows.map((r) => r[2].replace('월 ', ''))));
+  for (const a of inTable) if (!inAnswer.has(a)) throw new Error(`수강료: 표의 ${a} 이 질문 답에 없다`);
+  for (const a of inAnswer) if (!inTable.has(a)) throw new Error(`수강료: 질문 답의 ${a} 이 표에 없다`);
+}
+
 const EXT = {
   'font/woff2': '.woff2',
   'font/woff': '.woff',
@@ -773,8 +855,40 @@ const heroBar =
     ? `<a href="#seminar" ${SEM_ATTR} data-cta="seminar" data-loc="hero" data-hb="pri">` +
       `${escHtml(SEMINAR.dateLabel.replace(/\(.\)$/, ''))} 입시설명회 신청</a>`
     : '') +
-  `<a href="{{ bookingUrl }}" target="_blank" rel="noopener" data-cta="trial" data-loc="hero" data-hb="${seminarOn ? 'sub' : 'pri'}">` +
+  `<a href="${TRIAL_URL || '{{ bookingUrl }}'}" target="_blank" rel="noopener" data-cta="trial" data-loc="hero" data-hb="${seminarOn ? 'sub' : 'pri'}">` +
   '무료 체험 신청<small>고등반 2회 · 주니어 · 취미반 1회</small></a>' +
+  '</div>';
+
+// ── 전화 · 문자 · 톡톡 칩 ─────────────────────────────────────────────────────
+// 설명회 카드, 수강료 표, 체험 띠가 같은 모양을 같이 쓴다. 한 곳에서 모양을 고치면
+// 세 자리가 같이 따라온다. 전화는 tel:, 문자는 sms:(본문 자동), 톡톡은 채널 주소.
+const ICON_PHONE =
+  '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
+  'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:0 0 auto">' +
+  '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 ' +
+  '2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .3 1.9.6 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.1a2 2 0 0 1 ' +
+  '2.1-.5c.9.3 1.8.5 2.8.6a2 2 0 0 1 1.7 2z"></path></svg>';
+const ICON_SMS =
+  '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
+  'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:0 0 auto">' +
+  '<path d="M21 11.5a8.4 8.4 0 0 1-8.4 8.4 9.9 9.9 0 0 1-4-.9L4 21l1.9-3.6A8.4 8.4 0 0 1 12.6 3h.1A8.4 8.4 0 0 1 21 11.4z"></path>' +
+  '<path d="M8.5 11.5h7M8.5 8h4"></path></svg>';
+// 톡톡은 네이버 초록 바탕 + 흰 N. 사이트의 빨강·검정 안에서 '다른 창구'로 바로 보인다.
+const ICON_TALK =
+  '<span aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;' +
+  'border-radius:4px;background:#FFFFFF;color:#03C75A;font-size:11px;font-weight:900;line-height:1;flex:0 0 auto">N</span>';
+const CHIP =
+  'display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border:1px solid rgba(255,255,255,.26);' +
+  'border-radius:999px;color:#FFFFFF;font-size:14px;font-weight:700;text-decoration:none;background:rgba(255,255,255,.04);white-space:nowrap';
+const CHIP_TALK =
+  'display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:999px;background:#03C75A;' +
+  'color:#FFFFFF;font-size:14px;font-weight:800;text-decoration:none;white-space:nowrap';
+// align: 왼쪽 정렬 카드(설명회)와 가운데 정렬 자리(수강료)가 같이 쓴다.
+const contactChips = (loc, align = 'flex-start', smsBody = '상담 문의합니다.\n이름 / 학년 : ') =>
+  `<div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:${align}">` +
+  `<a href="${CONTACT.telHref}" data-cta="tel" data-loc="${loc}" style="${CHIP}">${ICON_PHONE}전화 ${CONTACT.telText}</a>` +
+  `<a href="${smsTo(smsBody)}" data-cta="sms" data-loc="${loc}" style="${CHIP}">${ICON_SMS}문자 ${CONTACT.smsText}</a>` +
+  `<a href="${escHtml(CONTACT.talk)}" target="_blank" rel="noopener" data-cta="talktalk" data-loc="${loc}" style="${CHIP_TALK}">${ICON_TALK}네이버 톡톡</a>` +
   '</div>';
 
 // 설명회 칸. 원장님이 아직 채우지 않은 값은 줄째로 뺀다.
@@ -804,6 +918,25 @@ const seminarInfo = (t) => {
       : '')
   );
 };
+// 설명회 신청 버튼 (2026-11-30). 12/13은 일요일이라 네이버 예약 상품('무료상담',
+// 일·월 휴무)으로는 신청 자체가 막혀 있다. 그래서 설명회 전용 상품 주소(t.url)가
+// 아직 없을 때는 예약으로 보내지 않고 전화·문자로 바로 받는다. 네이버 예약에
+// 설명회 상품이 생기면 SEMINAR.tracks[].url 한 칸만 채우면 버튼이 예약으로 바뀐다.
+const seminarApply = (t) => {
+  const smsBody = `12월 13일 입시설명회 신청합니다.\n신청 트랙 : ${t.title}\n이름 / 학년 / 인원 : `;
+  const apply = t.url
+    ? `<a href="${escHtml(t.url)}" target="_blank" rel="noopener" data-cta="seminar" data-loc="seminar-${t.key}" ` +
+      'style="display:inline-flex;align-items:center;gap:8px;padding:14px 26px;background:#BD0D16;color:#FFFFFF;' +
+      'font-size:15px;font-weight:800;border-radius:999px;text-decoration:none">네이버 예약으로 신청하기 →</a>'
+    : `<a href="${CONTACT.telHref}" data-cta="seminar" data-loc="seminar-${t.key}" ` +
+      'style="display:inline-flex;align-items:center;gap:8px;padding:14px 26px;background:#BD0D16;color:#FFFFFF;' +
+      `font-size:15px;font-weight:800;border-radius:999px;text-decoration:none">${ICON_PHONE}전화로 신청 ${CONTACT.telText}</a>` +
+      `<a href="${smsTo(smsBody)}" data-cta="seminar" data-loc="seminar-${t.key}" ` +
+      'style="display:inline-flex;align-items:center;gap:8px;padding:14px 26px;background:transparent;color:#FFFFFF;' +
+      'border:1px solid rgba(255,255,255,.45);font-size:15px;font-weight:700;border-radius:999px;text-decoration:none">' +
+      `${ICON_SMS}문자로 신청</a>`;
+  return '<div style="display:flex;flex-wrap:wrap;gap:10px">' + apply + '</div>';
+};
 const seminarCard = (t, i) =>
   '<div style="background:#1A1A1D;border:1px solid rgba(255,255,255,.08);border-radius:16px;' +
   'padding:clamp(24px,3vw,34px);display:flex;flex-direction:column;text-align:left">' +
@@ -812,11 +945,10 @@ const seminarCard = (t, i) =>
   `<p style="margin:10px 0 0;font-size:15px;line-height:1.7;color:#C9C9C9;word-break:keep-all">${escHtml(t.topic)}</p>` +
   seminarInfo(t) +
   // 두 카드의 버튼 높이를 맞추려고 남는 세로 공간을 버튼 위에 몰아 준다.
-  '<div style="margin-top:auto;padding-top:26px">' +
-  `<a href="${t.url ? escHtml(t.url) : '{{ bookingUrl }}'}" target="_blank" rel="noopener" ` +
-  `data-cta="seminar" data-loc="seminar-${t.key}" ` +
-  'style="display:inline-flex;align-items:center;gap:8px;padding:14px 26px;background:#BD0D16;color:#FFFFFF;' +
-  'font-size:15px;font-weight:800;border-radius:999px;text-decoration:none">설명회 신청하기 →</a>' +
+  '<div style="margin-top:auto;padding-top:24px">' +
+  seminarApply(t) +
+  '<p style="margin:16px 0 0;font-size:13px;line-height:1.75;color:#8C8C8C;word-break:keep-all">' +
+  `전화·문자는 ${CONTACT.hours}에 받고, ${CONTACT.closed}에는 문자로 남겨 주세요.</p>` +
   '</div></div>';
 const seminarSection = !seminarOn
   ? ''
@@ -830,7 +962,20 @@ const seminarSection = !seminarOn
     '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;margin-top:40px">' +
     SEMINAR.tracks.map(seminarCard).join('') +
     '</div>' +
-    `<p style="margin:28px 0 0;font-size:14px;color:#9A9A9A;word-break:keep-all">${escHtml(TRIAL_NOTE)} — 설명회와 별도로 언제든 신청하실 수 있습니다.</p>` +
+    // 전화·문자 신청 안내 (2026-11-30). 광고는 24시간 나가는데 학원은 13일(일)에 쉬고
+    // 예약 상품도 그날은 잠겨 있다. 전단·인스타로 들어온 사람이 여기서 막히지 않도록
+    // 카드 아래에 전화·문자·톡톡을 다시 한 번 크게 둔다.
+    '<div style="margin-top:28px;padding:22px clamp(20px,2.4vw,26px);background:#16161A;' +
+    'border:1px solid rgba(255,255,255,.1);border-radius:16px;text-align:left">' +
+    '<div style="font-size:15.5px;font-weight:800;color:#FFFFFF;word-break:keep-all">설명회 신청은 전화와 문자로 받습니다</div>' +
+    `<div style="margin-top:9px;font-size:13.5px;line-height:1.9;color:#9A9A9A;word-break:keep-all">` +
+    `전화 ${CONTACT.telText} · ${CONTACT.hours}<br>` +
+    `문자 ${CONTACT.smsText} · ${CONTACT.closed}에도 접수됩니다 — 이름 · 학년 · 인원과 희망 시간(오후 2시 / 4시)을 적어 보내 주세요.</div>` +
+    '<div style="margin-top:16px">' +
+    contactChips('seminar', 'flex-start', '12월 13일 입시설명회 신청합니다.\n이름 / 학년 / 인원 : \n희망 시간 : 오후 2시 / 4시') +
+    '</div>' +
+    `<p style="margin:16px 0 0;font-size:13px;color:#77777C;word-break:keep-all">${escHtml(TRIAL_NOTE)} — 설명회와 별도로 언제든 신청하실 수 있습니다.</p>` +
+    '</div>' +
     '</div></section>';
 
 // 수업과목을 다 읽은 자리에 상담 띠를 하나 둔다. 히어로 다음 예약 버튼까지
@@ -842,12 +987,16 @@ const midBand =
   '<div style="font-size:clamp(22px,2.4vw,30px);font-weight:800;letter-spacing:-.04em;line-height:1.35;word-break:keep-all">' +
   '어느 반이 맞을지, 수업으로 먼저 확인해 보세요</div>' +
   `<p style="margin:10px 0 0;font-size:15px;color:rgba(255,255,255,.88);word-break:keep-all">${escHtml(TRIAL_NOTE)}</p>` +
+  // 체험은 네이버 예약(무료상담)으로도 되지만 그 상품도 일·월은 잠겨 있다. 띠 안에
+  // 전화·문자와 받는 시간을 한 줄 더 두어, 주말에 들어온 사람이 막히지 않게 한다.
+  `<p style="margin:8px 0 0;font-size:13.5px;line-height:1.75;color:rgba(255,255,255,.82);word-break:keep-all">` +
+  `전화 ${CONTACT.telText} · 문자 ${CONTACT.smsText} · 상담 ${CONTACT.hours}, ${CONTACT.closed}일에는 문자로 접수</p>` +
   // 반을 고르는 띠에 1분 테스트로 가는 길을 하나 둔다(2026-11-29). 수업과목을
   // 읽고도 '우리 아이가 어느 반인지' 모르는 사람이 여기서 멈춘다.
   '<a href="/test/" data-cta="test" data-loc="classes-band" style="display:inline-flex;align-items:center;gap:6px;margin-top:12px;font-size:14px;font-weight:700;color:#FFFFFF;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px">1분 진로 테스트로 우리 아이 반 찾기 →</a>' +
   '</div>' +
   '<div style="display:flex;flex-wrap:wrap;gap:10px">' +
-  '<a href="{{ bookingUrl }}" target="_blank" rel="noopener" data-cta="trial" data-loc="classes-band" ' +
+  `<a href="${TRIAL_URL || '{{ bookingUrl }}'}" target="_blank" rel="noopener" data-cta="trial" data-loc="classes-band" ` +
   'style="display:inline-flex;align-items:center;padding:15px 28px;background:#FFFFFF;color:#BD0D16;font-size:15px;font-weight:800;border-radius:999px;text-decoration:none">무료 체험 신청 →</a>' +
   (seminarOn
     ? `<a href="#seminar" ${SEM_ATTR} data-cta="seminar" data-loc="classes-band" ` +
@@ -869,7 +1018,59 @@ if (seminarOn) {
   template = template.slice(0, topEnd + 10) + '\n\n  ' + seminarSection + template.slice(topEnd + 10);
   seoEdits++;
 }
-seo(/(\{\{ classGroups \}\}\s*<\/div>\s*<\/section>)/, (_, a) => a + '\n\n  ' + midBand);
+// ── 수강료 표 (2026-11-30) ────────────────────────────────────────────────────
+// 수업과목 바로 뒤에 둔다. 반을 본 사람의 다음 질문이 "얼마인가"이고, 그 답이
+// 없어서 상담으로 넘어가기 전에 닫히는 경우가 많다(11-30 진단). 카드 세 장(주니어 ·
+// 취미 · 고등부)으로 나누어 폰 390px 에서도 금액이 한 눈에 들어오게 한다.
+const tuitionCard = (g) =>
+  '<div style="background:#131317;border:1px solid rgba(255,255,255,.08);border-radius:20px;' +
+  'padding:clamp(20px,2.4vw,28px);text-align:left">' +
+  '<div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap">' +
+  `<span style="font-size:clamp(19px,2vw,22px);font-weight:800;letter-spacing:-.03em">${g.name}</span>` +
+  `<span style="font-size:11.5px;font-weight:800;color:#FFFFFF;background:#BD0D16;padding:4px 11px;border-radius:999px;white-space:nowrap">${g.who}</span>` +
+  '</div>' +
+  `<div style="margin-top:7px;font-size:13px;color:#8C8C8C;word-break:keep-all">${g.note}</div>` +
+  '<div style="margin-top:14px">' +
+  g.rows
+    .map(
+      ([a, b, c]) =>
+        '<div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;' +
+        'padding:12px 0;border-top:1px solid rgba(255,255,255,.08)">' +
+        `<span style="font-size:14.5px;font-weight:700;color:#EDEDED;word-break:keep-all">${a}` +
+        (b ? `<span style="margin-left:6px;font-size:12.5px;font-weight:600;color:#8C8C8C">${b}</span>` : '') +
+        '</span>' +
+        `<span style="font-size:17px;font-weight:800;white-space:nowrap">${c}</span>` +
+        '</div>'
+    )
+    .join('') +
+  '</div></div>';
+const tuitionSection =
+  '<section id="tuition" style="scroll-margin-top:72px;background:#0B0B0D;' +
+  'padding:clamp(96px,11vw,150px) clamp(20px,4vw,48px)">' +
+  '<div style="max-width:1040px;margin:0 auto">' +
+  '<div style="text-align:center">' +
+  '<div style="font-size:12px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:#8C8C8C">Tuition</div>' +
+  '<h2 style="margin:14px 0 0;font-size:clamp(26px,3vw,36px);letter-spacing:-.04em;font-weight:800">수강료</h2>' +
+  '<p style="margin:14px 0 0;font-size:15px;line-height:1.8;color:#9A9A9A;word-break:keep-all">' +
+  '상담 전에 가장 먼저 확인하시는 금액입니다. 반과 주 몇 회인지에 따라 다릅니다.</p>' +
+  '</div>' +
+  '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));' +
+  'align-items:start;gap:16px;margin-top:40px">' +
+  TUITION.map(tuitionCard).join('') +
+  '</div>' +
+  '<p style="margin:26px 0 0;text-align:center;font-size:13.5px;line-height:1.8;color:#8C8C8C;word-break:keep-all">' +
+  '2026년 11월 기준 금액입니다. 반 편성과 기간 할인에 따라 달라질 수 있어, 등록 전 상담에서 지금 기준을 한 번 더 확인해 드립니다.</p>' +
+  '<div style="margin-top:24px">' +
+  contactChips('tuition', 'center') +
+  '</div>' +
+  `<p style="margin:14px 0 0;text-align:center;font-size:13px;line-height:1.8;color:#77777C;word-break:keep-all">` +
+  `상담 가능 시간 ${CONTACT.hours} / ${CONTACT.closed} · 문자는 언제든 접수</p>` +
+  '</div></section>';
+seo(
+  /(\{\{ classGroups \}\}\s*<\/div>\s*<\/section>)/,
+  (_, a) => a + '\n\n  ' + tuitionSection + '\n\n  ' + midBand
+);
+if (!template.includes('id="tuition"')) throw new Error('수강료: 섹션을 넣지 못했다');
 
 // ── 그림 1장 무료 첨삭 (2026-11-29) ────────────────────────────────────────────
 // "방문 상담 예약" 자체가 학생에게도 학부모에게도 부담이라 예약 버튼을 눌러 본
@@ -931,6 +1132,10 @@ const feedbackSection =
   '<div style="margin-top:30px" data-fbbtns="1">' +
   `<a href="${smsHref}" data-cta="feedback" data-loc="feedback" style="display:inline-flex;align-items:center;gap:8px;padding:16px 28px;background:#BD0D16;color:#FFFFFF;font-size:16px;font-weight:800;border-radius:999px;text-decoration:none">문자로 그림 보내기 →</a>` +
   `<a href="${FEEDBACK.telHref}" data-cta="tel" data-loc="feedback" style="display:inline-flex;align-items:center;gap:8px;padding:16px 26px;border:1px solid rgba(255,255,255,.3);color:#FFFFFF;font-size:16px;font-weight:700;border-radius:999px;text-decoration:none">${FB_TEL}</a>` +
+  // 네이버 톡톡 (2026-11-30). 저장소에는 없던 채널이지만 플레이스가 실제로 여는
+  // 주소가 있어 그대로 걸었다(CONTACT.talk 주석 참고). 문자를 어려워하는
+  // 사람에게는 카톡처럼 바로 말을 거는 통로가 하나 더 있는 편이 낫다.
+  `<a href="${escHtml(CONTACT.talk)}" target="_blank" rel="noopener" data-cta="talktalk" data-loc="feedback" style="display:inline-flex;align-items:center;gap:8px;padding:16px 26px;background:#03C75A;color:#FFFFFF;font-size:16px;font-weight:800;border-radius:999px;text-decoration:none">네이버 톡톡으로 문의 →</a>` +
   (FEEDBACK.kakao
     ? `<a href="${escHtml(FEEDBACK.kakao)}" target="_blank" rel="noopener" data-cta="kakao" data-loc="feedback" style="display:inline-flex;align-items:center;gap:8px;padding:16px 26px;background:#FEE500;color:#191919;font-size:16px;font-weight:800;border-radius:999px;text-decoration:none">카카오톡으로 보내기 →</a>`
     : '') +
@@ -1292,6 +1497,24 @@ seo(
   /<a href="\/blog\/" data-menuitem="1"[^>]*>학원 이야기<span aria-hidden="true" style="color:#8C8C8C">→<\/span><\/a>/,
   () => storyMenu
 );
+
+// ── 메뉴에 '수강료' (2026-11-30) ──────────────────────────────────────────────
+// 학부모가 상담 전에 가장 먼저 찾는 항목인데 헤더 메뉴와 모바일 메뉴에 없어,
+// 수강료 표까지 스크롤로만 닿았다. '수업과목' 바로 뒤에 넣는다. 스타일은 옆 항목의
+// 것을 그대로 가져다 써서, 메뉴 모양을 고칠 때 한 곳만 고쳐도 어긋나지 않는다.
+{
+  seo(/<a href="#college" data-nav="1"([^>]*)>수업과목<\/a>/, (m, attrs) =>
+    m + '\n        <a href="#tuition" data-nav="1"' + attrs + '>수강료</a>'
+  );
+  seo(
+    /<a href="#college" data-menuitem="1"([^>]*)>수업과목<span[^>]*>→<\/span><\/a>/,
+    (m, attrs) =>
+      m + '<a href="#tuition" data-menuitem="1"' + attrs +
+      '>수강료<span aria-hidden="true" style="color:#8C8C8C">→</span></a>'
+  );
+  const n = template.split('<a href="#tuition"').length - 1;
+  if (n !== 2) throw new Error(`수강료 메뉴: 링크를 ${n}곳 찾았다 (헤더·모바일 2곳이어야 한다)`);
+}
 // A plain #anchor lands the class card flush with the top of the viewport, where the
 // 64px sticky header covers its "CLASS 01 고등반" title row — you arrive mid-sentence
 // with no way to tell which class you are looking at. scroll-margin-top does not fix
@@ -1912,6 +2135,50 @@ if (helmet) {
     '오시는 길 상담 칸'
   );
   console.log('trial             4     질문 1 · 구조화 데이터 1 · 안내 2');
+}
+
+// ── 수강료 질문 (2026-11-30) ──────────────────────────────────────────────────
+// 표까지 스크롤하지 않고 질문만 펼쳐 보는 사람이 있다. 답은 표와 같은 문장
+// (TUITION_ANSWER)을 쓴다. 화면과 FAQPage 구조화 데이터가 같은 문장을 갖게 해,
+// 구글·네이버가 읽는 내용과 사람이 보는 내용이 어긋날 일이 없다.
+{
+  const TQ = '수강료는 얼마인가요?';
+  const TA = TUITION_ANSWER;
+  const once = (re, build, what) => {
+    let n = 0;
+    template = template.replace(re, (...a) => (n++, build(...a)));
+    if (n !== 1) throw new Error(`수강료 질문: ${what} 자리를 ${n}곳 찾았다 (1곳이어야 한다)`);
+  };
+  once(
+    /(<details data-faq="1"(?:(?!<details)[\s\S])*?체험 수업을 받아 볼 수 있나요\?[\s\S]*?<\/details>)/,
+    (_, last) =>
+      last +
+      '\n        ' +
+      last
+        .replace('체험 수업을 받아 볼 수 있나요?', TQ)
+        .replace(/(<div style="padding:0 24px 24px 48px[^"]*">)[^<]*(<\/div>)/, (m, a, b) => a + TA + b),
+    '자주 묻는 질문'
+  );
+  if (!template.includes(TA + '</div>')) throw new Error('수강료 질문: 답을 바꿔 넣지 못했다');
+  once(
+    /(\{"@type":"Question","name":"체험 수업을 받아 볼 수 있나요\?","acceptedAnswer":\{"@type":"Answer","text":"[^"]*"\}\})(\]\})/,
+    (_, lastQ, close) =>
+      lastQ + ',' + JSON.stringify({ '@type': 'Question', name: TQ, acceptedAnswer: { '@type': 'Answer', text: TA } }) + close,
+    'FAQPage 구조화 데이터'
+  );
+  console.log('tuition      1     질문 1 · 구조화 데이터 1');
+}
+
+// ── 구조화 데이터의 가격대 ──
+// priceRange 가 "분당 단가 145.83~239.58원" 으로 남아 있었다. 검색 결과에 그대로
+// 나올 수 있는 값인데, 이제 사이트에 월 수강료를 적었으니 그 범위로 맞춘다.
+{
+  const from = '"priceRange":"분당 단가 145.83~239.58원"';
+  const amounts = TUITION.flatMap((g) => g.rows).map((r) => Number(r[2].replace(/[^0-9]/g, '')));
+  const to = `"priceRange":"월 ${Math.min(...amounts)}만원~${Math.max(...amounts)}만원"`;
+  if (!template.includes(from)) throw new Error('priceRange: 원래 값을 찾지 못했다');
+  template = template.split(from).join(to);
+  console.log('pricerange   1     ' + to);
 }
 
 // ── 원본 HTML 프리렌더 ──

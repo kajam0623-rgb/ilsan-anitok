@@ -2,6 +2,16 @@
   "cleanUrls": true,
   "redirects": [
     {
+      "source": "/dec13",
+      "destination": "/#seminar",
+      "permanent": false
+    },
+    {
+      "source": "/dec13/",
+      "destination": "/#seminar",
+      "permanent": false
+    },
+    {
       "source": "/:path*",
       "has": [
         {
