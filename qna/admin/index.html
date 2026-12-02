@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Q&amp;A 관리 | 일산애니톡</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="stylesheet" href="/fonts/pretendard.css">
+<style>
+  :root{--red:#B52B32;--red-d:#8F2027;--ink:#1C1A18;--sub:#6B655E;--line:rgba(28,25,22,.12);--bg:#FFFFFF;--alt:#F6F4F1;--char:#262523}
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:'Pretendard Variable',Pretendard,-apple-system,'Apple SD Gothic Neo',sans-serif;line-height:1.7;word-break:keep-all}
+  a{color:inherit}
+  .top{background:var(--char);color:#fff}
+  .top .in{max-width:960px;margin:0 auto;padding:0 20px;height:60px;display:flex;align-items:center;justify-content:space-between}
+  .top a{text-decoration:none;font-weight:800;letter-spacing:-.02em}
+  .top .home{font-size:13px;font-weight:600;color:rgba(255,255,255,.75)}
+  main{max-width:960px;margin:0 auto;padding:clamp(48px,7vw,88px) 20px 96px}
+  .kick{font-size:12px;font-weight:700;letter-spacing:.2em;color:var(--red)}
+  h1{margin:10px 0 0;font-size:clamp(28px,4vw,40px);line-height:1.25;letter-spacing:-.035em}
+  form{margin-top:32px;padding:24px;border:1px solid var(--line);border-radius:12px;background:var(--alt)}
+  label{display:block;font-size:13px;font-weight:700;color:var(--sub);margin-bottom:6px}
+  input[type=text],input[type=password],textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1px solid rgba(28,25,22,.2);border-radius:6px;padding:12px 14px}
+  textarea{min-height:130px;resize:vertical}
+  input:focus,textarea:focus{outline:2px solid var(--red);outline-offset:-1px;border-color:transparent}
+  .row{margin-top:14px}
+  .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+  .act{margin-top:16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  button{font:inherit;cursor:pointer}
+  .btn{background:var(--red);color:#fff;border:0;border-radius:6px;padding:13px 26px;font-size:15px;font-weight:800}
+  .btn:hover{background:var(--red-d)}
+  .btn[disabled]{opacity:.5;cursor:default}
+  .ghost{background:#fff;color:var(--ink);border:1px solid rgba(28,25,22,.2);border-radius:6px;padding:9px 16px;font-size:13px;font-weight:700}
+  .warn{font-size:13px;color:var(--sub)}
+  .msg{font-size:14px;font-weight:700;color:var(--red)}
+  .list{margin-top:48px;border-top:1px solid var(--ink)}
+  .post{padding:26px 0;border-bottom:1px solid var(--line)}
+  .meta{display:flex;gap:10px;align-items:baseline;font-size:13px;color:var(--sub)}
+  .meta b{font-size:15px;color:var(--ink)}
+  .body{margin-top:8px;white-space:pre-wrap;font-size:15.5px}
+  .reply{margin-top:16px;padding:16px 18px;background:var(--alt);border-left:2px solid var(--red)}
+  .reply .who{font-size:12.5px;font-weight:800;color:var(--red)}
+  .reply .body{margin-top:4px;font-size:15px}
+  .empty{padding:40px 0;color:var(--sub);text-align:center}
+</style>
+<style>.adm{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}.adm textarea{min-height:80px}.del{color:var(--red)}</style>
+</head>
+<body>
+<header class="top"><div class="in"><a href="/qna/">묻고 답하기 · 관리</a><a class="home" href="/qna/">게시판 보기</a></div></header>
+<main>
+  <h1>Q&amp;A 관리</h1>
+  <form id="login">
+    <label for="pw">관리 비밀번호</label><input type="password" id="pw" autocomplete="current-password">
+    <div class="act"><button class="btn" type="submit">들어가기</button><span class="msg" id="lmsg"></span></div>
+  </form>
+  <div class="list" id="list" hidden></div>
+</main>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)}, PW='';
+  try{ PW=sessionStorage.getItem('qnapw')||''; }catch(e){}
+  function el(t,c,x){var e=document.createElement(t); if(c)e.className=c; if(x!=null)e.textContent=x; return e;}
+  function fmt(iso){var d=new Date(iso);return d.getFullYear()+'.'+('0'+(d.getMonth()+1)).slice(-2)+'.'+('0'+d.getDate()).slice(-2)+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);}
+  function api(body){ body.pw=PW; return fetch('/api/qna-admin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.json().then(function(d){return {ok:r.ok,d:d}})}); }
+  function load(){
+    fetch('/api/qna',{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){
+      var L=$('list'); L.hidden=false; L.innerHTML='';
+      var posts=d.posts||[];
+      if(!posts.length){ L.appendChild(el('div','empty','글이 없습니다.')); return; }
+      posts.forEach(function(p){
+        var a=el('article','post');
+        var m=el('div','meta'); m.appendChild(el('b',null,p.name)); m.appendChild(el('span',null,fmt(p.at))); a.appendChild(m);
+        a.appendChild(el('div','body',p.body));
+        (p.replies||[]).forEach(function(r){
+          var x=el('div','reply'); x.appendChild(el('div','who','답변 · '+fmt(r.at))); x.appendChild(el('div','body',r.body));
+          var db=el('button','ghost del','답변 삭제'); db.type='button';
+          db.onclick=function(){ if(!confirm('이 답변을 지울까요?'))return; api({action:'deleteReply',id:p.id,rid:r.id}).then(load); };
+          x.appendChild(db); a.appendChild(x);
+        });
+        var box=el('div','adm'); var ta=el('textarea'); ta.placeholder='답변 쓰기';
+        var rb=el('button','btn','답변 등록'); rb.type='button';
+        rb.onclick=function(){ if(!ta.value.trim())return; rb.disabled=true; api({action:'reply',id:p.id,body:ta.value}).then(function(x){ rb.disabled=false; if(!x.ok){alert(x.d.error||'실패');return;} load(); }); };
+        var del=el('button','ghost del','글 삭제'); del.type='button';
+        del.onclick=function(){ if(!confirm('이 글과 답변을 모두 지울까요?'))return; api({action:'delete',id:p.id}).then(load); };
+        box.appendChild(ta); box.appendChild(rb); box.appendChild(del); a.appendChild(box);
+        L.appendChild(a);
+      });
+    });
+  }
+  function enter(){ api({action:'check'}).then(function(x){ if(!x.ok){ $('lmsg').textContent=x.d.error||'실패'; return; } try{sessionStorage.setItem('qnapw',PW)}catch(e){} $('login').hidden=true; load(); }); }
+  $('login').addEventListener('submit',function(e){ e.preventDefault(); PW=$('pw').value; enter(); });
+  if(PW) enter();
+})();
+</script>
+</body>
+</html>

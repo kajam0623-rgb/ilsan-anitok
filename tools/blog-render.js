@@ -597,6 +597,8 @@ const urls = [
   // 1분 진로 테스트(/test/). 손으로 만든 페이지라 글이 늘어도 바뀌지 않는다.
   // 이 목록에 두지 않으면 글을 하나 올릴 때마다 사이트맵에서 빠진다.
   { loc: SITE + '/test/', pri: '0.9', lastmod: '2026-12-02' },
+  // 묻고 답하기(/qna/). 글은 API 로 붙으므로 페이지 자체의 날짜는 두지 않는다.
+  { loc: SITE + '/qna/', pri: '0.6' },
   { loc: SITE + '/blog/', pri: '0.8', lastmod: newest || null },
   ...posts.map((p) => ({ loc: SITE + '/blog/' + p.meta.slug + '/', pri: '0.7', lastmod: p.meta.date })),
 ];
