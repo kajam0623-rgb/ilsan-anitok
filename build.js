@@ -438,7 +438,6 @@ if (posts.length) {
     `<div style="text-align:center;margin-bottom:52px">` +
     `<div style="font-size:12px;font-weight:800;letter-spacing:.22em;color:${hex(RED.to).toUpperCase()};margin-bottom:14px">STORIES</div>` +
     `<h2 style="margin:0;font-size:clamp(26px,3.2vw,40px);line-height:1.32;letter-spacing:-.04em;font-weight:800">학원 이야기</h2>` +
-    `<p style="margin:16px 0 0;font-size:15px;line-height:1.85;color:#A8A8AC;word-break:keep-all">입시와 수업에서 자주 나오는 질문을 정리했습니다</p>` +
     `</div>` +
     `<div data-storygrid="1" style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px">${posts.slice(0, 3).map(card).join('')}</div>` +
     `<div style="text-align:center;margin-top:40px">` +
@@ -629,6 +628,8 @@ seo(
   /<span style="font-size:9px;font-weight:700;letter-spacing:\.08em;opacity:\.86">ANIMATION CARTOON PROFESSIONAL SCHOOL<\/span>\s*/,
   () => ''
 );
+// 오시는 길 블록의 영문명도 뺀다(2026-12-02 원장 지시: 자잘한 설명 삭제).
+seo(/<div data-reveal="60" style="font-size:10px;[^"]*">ANIMATION CARTOON PROFESSIONAL SCHOOL<\/div>\s*/, () => '');
 // Dropping the English does not reclaim any width — the 18px Korean name is what
 // measures 231px — so the logo and CTA still need to shrink on narrow phones. Tag
 // them; inline styles need a selector and !important to be overridden.
@@ -914,10 +915,7 @@ const seminarInfo = (t) => {
       )
       .join('') +
     '</dl>' +
-    (pending
-      ? '<p style="margin:14px 0 0;font-size:13px;color:#9A9A9A;word-break:keep-all">' +
-        `세부 ${missing.join('과 ')}${missing.length === 1 && missing[0] === '시간' ? '은' : '는'} 신청하신 분께 따로 안내드립니다.</p>`
-      : '')
+''
   );
 };
 // 설명회 신청 버튼 (2026-11-30). 12/13은 일요일이라 네이버 예약 상품('무료상담',
@@ -930,10 +928,7 @@ const seminarApply = (t) => {
     ? `<a href="${escHtml(t.url)}" target="_blank" rel="noopener" data-cta="seminar" data-loc="seminar-${t.key}" ` +
       'style="display:inline-flex;align-items:center;gap:8px;padding:14px 26px;background:#BD0D16;color:#FFFFFF;' +
       'font-size:15px;font-weight:800;border-radius:999px;text-decoration:none">네이버 예약으로 신청하기 →</a>'
-    : `<a href="${CONTACT.telHref}" data-cta="seminar" data-loc="seminar-${t.key}" ` +
-      'style="display:inline-flex;align-items:center;gap:8px;padding:14px 26px;background:#BD0D16;color:#FFFFFF;' +
-      `font-size:15px;font-weight:800;border-radius:999px;text-decoration:none">${ICON_PHONE}전화로 신청 ${CONTACT.telText}</a>` +
-      `<a href="${escHtml(CONTACT.talk)}" target="_blank" rel="noopener" data-cta="kakao" data-loc="seminar-${t.key}" ` +
+    :       `<a href="${escHtml(CONTACT.talk)}" target="_blank" rel="noopener" data-cta="kakao" data-loc="seminar-${t.key}" ` +
       'style="display:inline-flex;align-items:center;gap:8px;padding:14px 26px;background:#FEE500;color:#191919;' +
       'font-size:15px;font-weight:800;border-radius:999px;text-decoration:none">카카오톡으로 신청</a>';
   return '<div style="display:flex;flex-wrap:wrap;gap:10px">' + apply + '</div>';
@@ -956,20 +951,8 @@ const seminarSection = !seminarOn
     '<div style="max-width:1200px;margin:0 auto">' +
     '<div style="font-size:12px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:#8C8C8C">Admission Briefing</div>' +
     `<h2 style="margin:14px 0 0;font-size:clamp(26px,3vw,36px);letter-spacing:-.04em;font-weight:800;word-break:keep-all">${escHtml(SEMINAR.dateLabel)} 입시설명회</h2>` +
-    '<p style="margin:14px 0 0;font-size:15px;line-height:1.7;color:#9A9A9A;word-break:keep-all">' +
-    '준비하는 시험이 달라 두 개 설명회로 나눠 진행합니다. 학년에 맞는 쪽으로 신청해 주세요.</p>' +
     '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;margin-top:40px">' +
     SEMINAR.tracks.map(seminarCard).join('') +
-    '</div>' +
-    // 전화·문자 신청 안내 (2026-11-30). 광고는 24시간 나가는데 학원은 13일(일)에 쉬고
-    // 예약 상품도 그날은 잠겨 있다. 전단·인스타로 들어온 사람이 여기서 막히지 않도록
-    // 카드 아래에 전화·문자·톡톡을 다시 한 번 크게 둔다.
-    '<div style="margin-top:28px;padding:22px clamp(20px,2.4vw,26px);background:#16161A;' +
-    'border:1px solid rgba(255,255,255,.1);border-radius:16px;text-align:left">' +
-    '<div style="font-size:15.5px;font-weight:800;color:#FFFFFF;word-break:keep-all">설명회 신청은 전화와 카카오톡으로 받습니다</div>' +
-    '<div style="margin-top:16px">' +
-    contactChips('seminar', 'flex-start', '12월 13일 입시설명회 신청합니다.\n이름 / 학년 / 인원 : \n희망 시간 : 오후 2시 / 4시') +
-    '</div>' +
     '</div>' +
     '</div></section>';
 
@@ -1044,25 +1027,17 @@ const tuitionSection =
   '<div style="text-align:center">' +
   '<div style="font-size:12px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:#8C8C8C">Tuition</div>' +
   '<h2 style="margin:14px 0 0;font-size:clamp(26px,3vw,36px);letter-spacing:-.04em;font-weight:800">수강료</h2>' +
-  '<p style="margin:14px 0 0;font-size:15px;line-height:1.8;color:#9A9A9A;word-break:keep-all">' +
-  '상담 전에 가장 먼저 확인하시는 금액입니다. 반과 주 몇 회인지에 따라 다릅니다.</p>' +
   '</div>' +
   '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));' +
   'align-items:start;gap:16px;margin-top:40px">' +
   TUITION.map(tuitionCard).join('') +
   '</div>' +
-  '<p style="margin:26px 0 0;text-align:center;font-size:13.5px;line-height:1.8;color:#8C8C8C;word-break:keep-all">' +
-  '반 편성과 기간 할인에 따라 달라질 수 있어, 등록 전 상담에서 지금 기준을 한 번 더 확인해 드립니다.</p>' +
-  '<div style="margin-top:24px">' +
-  contactChips('tuition', 'center') +
-  '</div>' +
-  `<p style="margin:14px 0 0;text-align:center;font-size:13px;line-height:1.8;color:#77777C;word-break:keep-all">` +
-  `상담 가능 시간 ${CONTACT.hours} / ${CONTACT.closed} · 카카오톡은 언제든 접수</p>` +
   '</div></section>';
 seo(
   /(\{\{ classGroups \}\}\s*<\/div>\s*<\/section>)/,
-  (_, a) => a + '\n\n  ' + tuitionSection + '\n\n  ' + midBand
+  (_, a) => a // 상담 띠(midBand)는 CTA 정리로 뺐다(2026-12-02).
 );
+seo(/\n(\s*)<footer /, (m, sp) => '\n' + sp + tuitionSection + '\n' + sp + '<footer ');
 if (!template.includes('id="tuition"')) throw new Error('수강료: 섹션을 넣지 못했다');
 
 // ── 그림 1장 무료 첨삭 (2026-11-29) ────────────────────────────────────────────
@@ -1122,7 +1097,6 @@ const feedbackSection =
   '</div>' +
   '<div style="margin-top:30px" data-fbbtns="1">' +
   `<a href="${escHtml(CONTACT.talk)}" target="_blank" rel="noopener" data-cta="kakao" data-loc="feedback" style="display:inline-flex;align-items:center;gap:8px;padding:16px 28px;background:#FEE500;color:#191919;font-size:16px;font-weight:800;border-radius:999px;text-decoration:none">카카오톡으로 그림 보내기 →</a>` +
-  `<a href="${FEEDBACK.telHref}" data-cta="tel" data-loc="feedback" style="display:inline-flex;align-items:center;gap:8px;padding:16px 26px;border:1px solid rgba(255,255,255,.3);color:#FFFFFF;font-size:16px;font-weight:700;border-radius:999px;text-decoration:none">${FB_TEL}</a>` +
   // 네이버 톡톡 (2026-11-30). 저장소에는 없던 채널이지만 플레이스가 실제로 여는
   // 주소가 있어 그대로 걸었다(CONTACT.talk 주석 참고). 문자를 어려워하는
   // 사람에게는 카톡처럼 바로 말을 거는 통로가 하나 더 있는 편이 낫다.
@@ -2119,7 +2093,7 @@ if (helmet) {
   );
   once(
     /(네이버 예약으로<br>편하게 상담 신청하세요\.)(<\/div>)/,
-    (_, text, close) => `${text}<br><b style="color:#111111">${NOTE}</b>${close}`,
+    (_, text, close) => `<b style="color:#111111">${NOTE}</b>${close}`,
     '오시는 길 상담 칸'
   );
   console.log('trial             4     질문 1 · 구조화 데이터 1 · 안내 2');
@@ -2345,27 +2319,40 @@ const LT = {
   [data-stepglow]{display:none!important}
   [data-step]{box-shadow:none!important}
 
-  /* ── 사이드 탭: 아이콘 없는 세로 글자 탭 ──
-   * 화면 오른쪽 끝에 붙은 흰 탭 묶음. 예약상담만 빨강. 폭이 46px 이라 1440px 화면의
-   * 남는 여백(56px)에도 본문을 덮지 않는다. */
+  /* ── 사이드 탭: 차콜 캡슐 (2026-12-02, 잘가요사랑니치과 사이드 메뉴 참고) ──
+   * 세로 글자 탭은 어색하다는 원장 피드백. 짙은 캡슐 하나에 가로 글자를 두 줄까지
+   * 넣고, 예약상담만 빨간 알약으로 채운다. 아이콘은 쓰지 않는다. */
   @media (min-width:861px){
-  html body .rail{right:0!important;gap:0!important;align-items:flex-end!important}
-  html body .rail .rail-i{writing-mode:vertical-rl;text-orientation:upright;height:auto!important;width:46px!important;
-    padding:16px 0!important;justify-content:center!important;border-radius:0!important;background:#FFFFFF!important;color:#3E3A36!important;
-    border:1px solid rgba(28,25,22,.14)!important;border-right:0!important;box-shadow:none!important;
-    -webkit-backdrop-filter:none!important;backdrop-filter:none!important;transform:none!important}
-  html body .rail .rail-i + .rail-i{border-top:0!important}
-  html body .rail .rail-i:first-child{border-top-left-radius:8px!important}
-  html body .rail .rail-i:nth-last-child(2){border-bottom-left-radius:8px!important}
+  html body .rail{right:14px!important;gap:2px!important;align-items:stretch!important;width:62px!important;
+    padding:8px 5px!important;background:#262523!important;border-radius:31px!important;
+    box-shadow:0 12px 32px rgba(20,18,16,.22)!important}
+  html body .rail .rail-i{writing-mode:horizontal-tb!important;width:auto!important;height:auto!important;min-height:52px!important;
+    padding:9px 2px!important;justify-content:center!important;text-align:center!important;border-radius:26px!important;
+    background:transparent!important;color:rgba(255,255,255,.88)!important;border:0!important;box-shadow:none!important;
+    -webkit-backdrop-filter:none!important;backdrop-filter:none!important;transform:none!important;white-space:normal!important}
   html body .rail .rail-t{max-width:none!important;opacity:1!important;margin:0!important;overflow:visible!important;
-    font-size:13px!important;font-weight:700!important;letter-spacing:.14em!important}
-  html body .rail .pri{background:${LT.red}!important;color:#FFFFFF!important;border-color:${LT.red}!important}
-  html body .rail .rail-i:hover,html body .rail .rail-i:focus-visible{background:${LT.base}!important;color:${LT.red}!important}
-  html body .rail .pri:hover,html body .rail .pri:focus-visible{background:${LT.redDeep}!important;color:#FFFFFF!important}
-  html body .rail .rail-top{writing-mode:horizontal-tb;margin-top:10px!important;padding:11px 0!important;border-top:1px solid rgba(28,25,22,.14)!important;
-    border-radius:8px 0 0 8px!important}
-  html body .rail .rail-top .rail-t{font-size:11px!important;letter-spacing:.08em!important}
+    font-size:11.5px!important;font-weight:600!important;line-height:1.35!important;letter-spacing:-.03em!important;word-break:keep-all!important}
+  html body .rail .pri{background:${LT.red}!important;color:#FFFFFF!important}
+  html body .rail .rail-i:hover,html body .rail .rail-i:focus-visible{background:rgba(255,255,255,.08)!important;color:#FFFFFF!important}
+  html body .rail .pri:hover,html body .rail .pri:focus-visible{background:${LT.redDeep}!important}
+  html body .rail .rail-top{align-self:stretch!important;width:auto!important;height:auto!important;min-height:40px!important;margin-top:4px!important;
+    border-top:1px solid rgba(255,255,255,.12)!important;border-radius:0 0 26px 26px!important;color:rgba(255,255,255,.5)!important}
+  html body .rail .rail-top .rail-t{font-size:10px!important;letter-spacing:.1em!important}
   }
+
+  /* ── AI 티 걷어 내기 (2026-12-02) ──
+   * 빨간 칠 배지 · 카드 왼쪽 빨간 막대 · 번호 동그라미 · 짙은 그림자를 뺀다.
+   * 배지는 바탕 없이 작은 글자 라벨로 둔다(치과 사이트의 '대표원장 / 이규훈' 식). */
+  #results div[style*="display:inline-block;background:#B52B32"]{background:none!important;color:${LT.red}!important;padding:0 0 10px!important;
+    border-bottom:1px solid rgba(28,25,22,.16)!important;border-radius:0!important;font-size:13px!important;font-weight:700!important;display:block!important}
+  #pass-list span[style*="background:#B52B32"]{background:none!important;color:#8A847C!important;padding:0!important;font-weight:700!important;min-width:36px}
+  [id^="class-"] div[style*="width:4px;height:100%"]{display:none!important}
+  [id^="class-"] span[style*="background:#B52B32"],#tuition span[style*="background:#B52B32"]{background:none!important;color:${LT.red}!important;
+    padding:0!important;font-weight:700!important}
+  #feedback div[style*="width:30px;height:30px;border-radius:50%"]{background:none!important;border:0!important;border-radius:0!important;
+    width:auto!important;color:${LT.red}!important;font-size:13px!important;justify-content:flex-start!important}
+  #feedback div[style*="box-shadow"]{box-shadow:none!important}
+  #visit a[style*="border-radius:50%"]{background:#262523!important}
 
   /* ── 모바일 하단 바 · 반 바로가기: 밝게, 글자만 ── */
   @media (max-width:860px){
@@ -2386,6 +2373,11 @@ const LT = {
   const last = template.lastIndexOf('</style>');
   template = template.slice(0, last) + ltCss + template.slice(last);
 }
+
+// 결과를 파일로 내보낸다. 한 번 이 줄이 사라진 적이 있다. 사이트맵 담당을 옮기는
+// 커밋이 아래 robots.txt 묶음을 고쳐 쓰면서 이 줄까지 함께 지웠고, 빌드는 멀쩡히
+// 끝나고 크기까지 찍어 주는데 index.html 만 이틀 동안 그대로였다. 그래서 쓴 다음
+// 꼭 읽어 보고 확인한다 — 다음에 또 지워지면 빌드가 그 자리에서 멈춘다.
 
 // ── 원본 HTML 프리렌더 ──
 // 수업과목 · 합격 명단 · 수업 절차 · 작품 갤러리 세 곳은 템플릿에 {{ classGroups }}
@@ -2462,10 +2454,65 @@ const LT = {
   );
 }
 
-// 결과를 파일로 내보낸다. 한 번 이 줄이 사라진 적이 있다. 사이트맵 담당을 옮기는
-// 커밋이 아래 robots.txt 묶음을 고쳐 쓰면서 이 줄까지 함께 지웠고, 빌드는 멀쩡히
-// 끝나고 크기까지 찍어 주는데 index.html 만 이틀 동안 그대로였다. 그래서 쓴 다음
-// 꼭 읽어 보고 확인한다 — 다음에 또 지워지면 빌드가 그 자리에서 멈춘다.
+// ── AI 티 걷어 내기: 칠한 배지 → 글자 라벨 (2026-12-02) ──
+// 화면은 React 가 다시 그리며 style 속성을 정규화하므로 CSS 속성 선택자로는 못 잡는다.
+// 템플릿 원문의 스타일 문자열을 직접 바꾼다. 바꿀 자리가 사라지면 빌드를 멈춘다.
+{
+  const swaps = [
+    ['합격 명단 연도 배지', 'background:#B52B32;color:#FFFFFF;font-size:12px;font-weight:800;padding:5px 10px;border-radius:6px',
+      'color:#8A847C;font-size:12px;font-weight:700;min-width:36px'],
+    ['합격 실적 카드 배지', 'display:inline-block;background:#B52B32;color:#FFFFFF;font-size:13px;font-weight:800;line-height:1.35;padding:9px 18px;border-radius:6px',
+      'display:block;color:#B52B32;font-size:13px;font-weight:700;line-height:1.45;padding:0 0 12px;border-bottom:1px solid rgba(28,25,22,.16)'],
+    ['수업과목 카드 왼쪽 막대', '<div style="position:absolute;top:0;left:0;width:4px;height:100%;background:#B52B32"></div>', ''],
+    ['수업과목 학년 배지', 'color:#FFFFFF;background:#B52B32;padding:5px 12px;border-radius:6px', 'color:#B52B32'],
+    ['수강료 학년 배지', 'color:#FFFFFF;background:#B52B32;padding:4px 11px;border-radius:6px', 'color:#B52B32'],
+    ['첨삭 번호 동그라미', 'width:30px;height:30px;border-radius:50%;background:rgba(181,43,50,.16);border:1px solid rgba(181,43,50,.5);color:#B52B32;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center',
+      'width:24px;color:#B52B32;font-size:13px;font-weight:800;padding-top:1px'],
+    ['오시는 길 원형 버튼', 'border-radius:50%;background:#B52B32', 'border-radius:50%;background:#262523'],
+  ];
+  for (const [what, from, to] of swaps) {
+    const n = template.split(from).length - 1;
+    if (!n) throw new Error('배지 정리: ' + what + ' 자리를 못 찾았다');
+    template = template.split(from).join(to);
+  }
+}
+// ── 수강료: 맨 아래에 접어 두고 푸터에서 연다 (2026-12-02 원장 지시) ──
+// 본문 흐름에서 수강료 표를 빼고 푸터 바로 위에 숨겨 둔다. 푸터의 '수강료 확인하기'
+// (또는 #tuition 으로 들어온 주소)를 누르면 펼치고 그 자리로 내려간다.
+// 상단 메뉴의 '수강료'는 뺀다. 질문(수강료는 얼마인가요?)의 답은 그대로 남는다.
+{
+  const one = (re, fn, what) => {
+    const n = (template.match(re) || []).length;
+    if (n !== 1) throw new Error('수강료 접기: ' + what + ' ' + n + '곳');
+    template = template.replace(re, fn);
+  };
+  template = template.replace(/(<a href="\/blog\/" style="color:#9A9A9A;margin-right:14px">학원 이야기<\/a>)/g,
+    (a) => '<a href="#tuition" data-tuition-open="1" data-cta="tuition" data-loc="footer" style="color:#9A9A9A;margin-right:14px">수강료 확인하기</a>' + a);
+  if (!template.includes('data-tuition-open')) throw new Error('수강료 접기: 푸터 링크');
+  template = template.replace(/<a href="#tuition" data-(?:nav|menuitem)="1"[^>]*>[\s\S]*?<\/a>\s*/g, '');
+  const css = 'html:not([data-tuition="open"]) #tuition{display:none!important}';
+  const js =
+    '<script>(function(){var d=document.documentElement;function open(e){d.setAttribute("data-tuition","open");' +
+    'var t=document.getElementById("tuition");if(t){if(e)e.preventDefault();setTimeout(function(){t.scrollIntoView({behavior:"smooth",block:"start"})},30);' +
+    'if(history.replaceState)history.replaceState(null,"","#tuition")}}' +
+    'document.addEventListener("click",function(e){var a=e.target&&e.target.closest?e.target.closest(\'a[href="#tuition"]\'):null;if(a)open(e)},true);' +
+    'if(location.hash==="#tuition")window.addEventListener("load",function(){open()})})();<\/script>';
+  const last = template.lastIndexOf('</style>');
+  template = template.slice(0, last) + css + template.slice(last);
+  one(/<\/body>/, (m) => js + m, '본문 끝');
+}
+
+// ── 가로폭 15% 넓히기 (2026-12-02 원장 지시) ──
+for (const [a, b] of [['1200', '1380'], ['1400', '1610'], ['1100', '1265'], ['1040', '1196']]) {
+  template = template.split('max-width:' + a + 'px').join('max-width:' + b + 'px');
+}
+// ── CTA 정리: 질문 아래 체험 문구 + 예약·전화 버튼 묶음 제거 (2026-12-02) ──
+{
+  const re = /\s*<p data-reveal="0" style="margin:44px 0 0;text-align:center[^"]*">[^<]*<\/p>\s*<div data-reveal="0" style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:16px">\s*<a data-cta="booking" data-loc="faq"[\s\S]*?<\/a>\s*<a data-cta="tel" data-loc="faq"[\s\S]*?<\/a>\s*<\/div>/g;
+  const n = (template.match(re) || []).length;
+  if (!n) throw new Error('CTA 정리: 질문 아래 버튼 묶음을 못 찾았다');
+  template = template.replace(re, '');
+}
 fs.writeFileSync(path.join(outDir, 'index.html'), template);
 {
   const back = fs.readFileSync(path.join(outDir, 'index.html'), 'utf8');
