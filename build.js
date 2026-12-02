@@ -112,7 +112,7 @@ const SEMINAR = {
 // 있어서, 일·월에 광고를 보고 들어온 학부모는 "예약 가능한 날짜가 없습니다"를
 // 보고 나간다(2026-11-30 진단: 예약 5 + 체험 2 + 설명회 2 = 9곳이 같은 상품).
 // 그래서 예약 옆에 전화와 문자를 같은 무게로 세운다. 문자는 일·월에도 쌓이고
-// 원장 휴대폰(010-2492-2001)으로 바로 온다(2026-11-29 원장 지시).
+// 문자 전용 번호(010-8017-2001)로 온다(2026-12-02 원장 지시 — 원장 개인 휴대폰 번호는 사이트에서 뺀다).
 // 무료 체험 전용 예약 상품 주소. 네이버 예약에 체험 상품이 생기면 이 한 줄만
 // 채운다. 비어 있으면 지금처럼 상담 상품({ { bookingUrl } })으로 보낸다.
 const TRIAL_URL = null;
@@ -120,13 +120,14 @@ const TRIAL_URL = null;
 const CONTACT = {
   telText: '031-994-3134',
   telHref: 'tel:0319943134',
-  smsText: '010-2492-2001',
-  smsNumber: '01024922001',
+  smsText: '010-8017-2001',
+  smsNumber: '01080172001',
   // 네이버 톡톡. 플레이스(place 1650678101) 하단 '톡톡' 버튼이 실제로 여는 주소를
   // 그대로 옮겼다(2026-11-30 확인 — talk.naver.com/ct/w4rn5j → 채널명 '애니톡
   // 만화애니웹툰학원'). 저장소에는 톡톡 주소가 없었고, 없는 채널을 지어내지 않는다는
   // 원칙은 그대로다. 채널이 바뀌면 이 한 줄만 고친다.
-  talk: 'https://talk.naver.com/ct/w4rn5j',
+  // 2026-12-02 원장 지시: 네이버 톡톡 대신 카카오톡 채널로 받는다.
+  talk: 'https://pf.kakao.com/_wAbxaxj',
   hours: '화~금 13:00~22:00 · 토 11:00~18:00',
   closed: '일·월 휴무',
 };
@@ -159,7 +160,11 @@ const TUITION = [
     name: '성인취미반',
     who: '대학생 · 직장인',
     note: '웹툰 · 디지털드로잉 · 일러스트 중 선택',
-    rows: [['주 2회', '월 8시간', '월 23만원']],
+    // 2026-12-02 원장 확인: 주 2회 = 월 16시간, 주 3회 = 월 24시간 33만원
+    rows: [
+      ['주 2회', '월 8회 · 16시간', '월 23만원'],
+      ['주 3회', '월 12회 · 24시간', '월 33만원'],
+    ],
   },
   {
     key: 'high',
@@ -167,9 +172,10 @@ const TUITION = [
     who: '고1 ~ 고3 · N수',
     note: '학년별 월 수강료',
     rows: [
-      ['고1', '', '월 50만원'],
-      ['고2', '', '월 60만원'],
-      ['고3 · N수 (입시반)', '', '월 78만원'],
+      // 2026-12-02 원장 확인: 1회 4시간, 고1 주 3회 · 고2 주 4회 · 고3 주 5회
+      ['고1', '주 3회 × 4시간', '월 50만원'],
+      ['고2', '주 4회 × 4시간', '월 60만원'],
+      ['고3 · N수 (입시반)', '주 5회 × 4시간', '월 78만원'],
     ],
   },
 ];
@@ -177,7 +183,8 @@ const TUITION = [
 // 숫자를 손으로 한 번 더 적는 대신 이 문장을 두 곳이 같이 쓴다.
 const TUITION_ANSWER =
   '주니어반(초3~중3)은 1회 2시간 기준으로 주 1회 월 12만원, 주 2회 월 20만원, 주 3회 월 28만원입니다. ' +
-  '성인취미반은 주 2회 월 23만원, 고등부는 고1 월 50만원 · 고2 월 60만원 · 고3·N수(입시반) 월 78만원입니다. ' +
+  '성인취미반은 주 2회(월 16시간) 월 23만원, 주 3회(월 24시간) 월 33만원입니다. ' +
+  '고등부는 1회 4시간 기준으로 고1 주 3회 월 50만원 · 고2 주 4회 월 60만원 · 고3·N수(입시반) 주 5회 월 78만원입니다. ' +
   '반 편성과 기간 할인에 따라 달라질 수 있어, 등록 전 상담에서 지금 기준을 한 번 더 확인해 드립니다.';
 // 표와 질문 답의 금액이 서로 어긋나지 않는지 빌드에서 확인한다. 한쪽만 고치면
 // 그 자리에서 멈춘다(사이트에 숫자를 올리면서 두 곳이 달라지면 바로 신뢰 문제다).
@@ -874,21 +881,19 @@ const ICON_SMS =
   '<path d="M21 11.5a8.4 8.4 0 0 1-8.4 8.4 9.9 9.9 0 0 1-4-.9L4 21l1.9-3.6A8.4 8.4 0 0 1 12.6 3h.1A8.4 8.4 0 0 1 21 11.4z"></path>' +
   '<path d="M8.5 11.5h7M8.5 8h4"></path></svg>';
 // 톡톡은 네이버 초록 바탕 + 흰 N. 사이트의 빨강·검정 안에서 '다른 창구'로 바로 보인다.
-const ICON_TALK =
-  '<span aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;' +
-  'border-radius:4px;background:#FFFFFF;color:#03C75A;font-size:11px;font-weight:900;line-height:1;flex:0 0 auto">N</span>';
+const ICON_TALK = ''; // 카카오톡 버튼은 노란 바탕 자체가 표시다. 따로 그린 아이콘은 두지 않는다.
 const CHIP =
   'display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border:1px solid rgba(255,255,255,.26);' +
   'border-radius:999px;color:#FFFFFF;font-size:14px;font-weight:700;text-decoration:none;background:rgba(255,255,255,.04);white-space:nowrap';
 const CHIP_TALK =
-  'display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:999px;background:#03C75A;' +
-  'color:#FFFFFF;font-size:14px;font-weight:800;text-decoration:none;white-space:nowrap';
+  'display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:999px;background:#FEE500;' +
+  'color:#191919;font-size:14px;font-weight:800;text-decoration:none;white-space:nowrap';
 // align: 왼쪽 정렬 카드(설명회)와 가운데 정렬 자리(수강료)가 같이 쓴다.
 const contactChips = (loc, align = 'flex-start', smsBody = '상담 문의합니다.\n이름 / 학년 : ') =>
   `<div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:${align}">` +
   `<a href="${CONTACT.telHref}" data-cta="tel" data-loc="${loc}" style="${CHIP}">${ICON_PHONE}전화 ${CONTACT.telText}</a>` +
   `<a href="${smsTo(smsBody)}" data-cta="sms" data-loc="${loc}" style="${CHIP}">${ICON_SMS}문자 ${CONTACT.smsText}</a>` +
-  `<a href="${escHtml(CONTACT.talk)}" target="_blank" rel="noopener" data-cta="talktalk" data-loc="${loc}" style="${CHIP_TALK}">${ICON_TALK}네이버 톡톡</a>` +
+  `<a href="${escHtml(CONTACT.talk)}" target="_blank" rel="noopener" data-cta="kakao" data-loc="${loc}" style="${CHIP_TALK}">${ICON_TALK}카카오톡 문의</a>` +
   '</div>';
 
 // 설명회 칸. 원장님이 아직 채우지 않은 값은 줄째로 뺀다.
@@ -1059,7 +1064,7 @@ const tuitionSection =
   TUITION.map(tuitionCard).join('') +
   '</div>' +
   '<p style="margin:26px 0 0;text-align:center;font-size:13.5px;line-height:1.8;color:#8C8C8C;word-break:keep-all">' +
-  '2026년 11월 기준 금액입니다. 반 편성과 기간 할인에 따라 달라질 수 있어, 등록 전 상담에서 지금 기준을 한 번 더 확인해 드립니다.</p>' +
+  '반 편성과 기간 할인에 따라 달라질 수 있어, 등록 전 상담에서 지금 기준을 한 번 더 확인해 드립니다.</p>' +
   '<div style="margin-top:24px">' +
   contactChips('tuition', 'center') +
   '</div>' +
@@ -1078,14 +1083,14 @@ if (!template.includes('id="tuition"')) throw new Error('수강료: 섹션을 �
 // 직접 3줄로 답한다. 상담도 예약도 필요 없다는 점을 첫 문장에 둔다.
 //
 // 전화 버튼은 학원 대표번호(031-994-3134) 그대로 두고, 첨삭·테스트 신청 문자는
-// 원장 휴대폰(010-2492-2001)으로 바로 오게 한다(2026-11-29 원장 지시).
+// 문자 전용 번호(010-8017-2001)로 오게 한다(2026-12-02 원장 지시).
 // 카카오톡 채널은 아직 없다 — 없는 채널을 지어내지 않고, 주소가 생기면 아래
 // FEEDBACK.kakao 한 줄만 넣으면 카톡 버튼이 그때 나가도록 자리만 비워 둔다.
 const FEEDBACK = {
   telText: '031-994-3134',
   telHref: 'tel:0319943134',
-  smsText: '010-2492-2001',
-  smsNumber: '01024922001',
+  smsText: '010-8017-2001',
+  smsNumber: '01080172001',
   // 문자 앱이 열리며 이 문장이 본문에 미리 들어간다. 사진은 사람이 직접 붙인다.
   smsBody: '그림 첨삭 신청합니다.\n이름 / 학년 : \n그림 : (사진 1장 첨부)',
   kakao: null,
@@ -1135,7 +1140,7 @@ const feedbackSection =
   // 네이버 톡톡 (2026-11-30). 저장소에는 없던 채널이지만 플레이스가 실제로 여는
   // 주소가 있어 그대로 걸었다(CONTACT.talk 주석 참고). 문자를 어려워하는
   // 사람에게는 카톡처럼 바로 말을 거는 통로가 하나 더 있는 편이 낫다.
-  `<a href="${escHtml(CONTACT.talk)}" target="_blank" rel="noopener" data-cta="talktalk" data-loc="feedback" style="display:inline-flex;align-items:center;gap:8px;padding:16px 26px;background:#03C75A;color:#FFFFFF;font-size:16px;font-weight:800;border-radius:999px;text-decoration:none">네이버 톡톡으로 문의 →</a>` +
+  `<a href="${escHtml(CONTACT.talk)}" target="_blank" rel="noopener" data-cta="kakao" data-loc="feedback" style="display:inline-flex;align-items:center;gap:8px;padding:16px 26px;background:#FEE500;color:#191919;font-size:16px;font-weight:800;border-radius:999px;text-decoration:none">카카오톡으로 문의 →</a>` +
   (FEEDBACK.kakao
     ? `<a href="${escHtml(FEEDBACK.kakao)}" target="_blank" rel="noopener" data-cta="kakao" data-loc="feedback" style="display:inline-flex;align-items:center;gap:8px;padding:16px 26px;background:#FEE500;color:#191919;font-size:16px;font-weight:800;border-radius:999px;text-decoration:none">카카오톡으로 보내기 →</a>`
     : '') +
@@ -1448,7 +1453,9 @@ const railItem = (href, icon, label, opts = {}) =>
   '<a class="rail-i' + (opts.pri ? ' pri' : '') + '" href="' + href + '"' +
   (opts.cta ? ' data-cta="' + opts.cta + '" data-loc="bottombar"' : '') +
   (opts.blank ? ' target="_blank" rel="noopener"' : '') + '>' +
-  railIcon(RAIL_ICONS[icon]) + '<span class="rail-t">' + label + '</span></a>';
+  // 아이콘은 넣지 않는다(원장 지적 2026-12-02: SVG 로 그린 티가 난다). 글자 탭으로 간다.
+  // '맨 위로' 만 화살표 하나를 글자로 둔다(아래 railHtml).
+  '<span class="rail-t">' + label + '</span></a>';
 const railHtml =
   '<aside data-rail="1" class="rail" aria-label="빠른 메뉴">\n    ' +
   [
@@ -1458,7 +1465,7 @@ const railHtml =
     railItem('#visit', 'map', '오시는 길', { cta: 'visit' }),
     railItem('/blog/', 'news', '학원 이야기', { cta: 'blog' }),
     '<a class="rail-i rail-top" href="#top" data-totop="1" aria-label="맨 위로">' +
-      railIcon(RAIL_ICONS.up) + '</a>',
+      '<span class="rail-t">TOP</span></a>',
   ].join('\n    ') +
   '\n  </aside>';
 seo(/<aside data-rail="1"[\s\S]*?<\/aside>/, () => railHtml);
@@ -2179,6 +2186,224 @@ if (helmet) {
   if (!template.includes(from)) throw new Error('priceRange: 원래 값을 찾지 못했다');
   template = template.split(from).join(to);
   console.log('pricerange   1     ' + to);
+}
+
+// ── 밝은 테마 (원장 요청 2026-12-02) ─────────────────────────────────────────
+// "너무 어둡다, AI 가 만든 티가 난다, 사이드 탭 SVG 가 티 난다, 레드가 눈이 아프다,
+// 제목은 페이퍼로지로." 번들은 색을 전부 인라인 스타일과 React 스타일 객체에 박아
+// 두었으므로, 그 값을 한 단위(style="…" 하나, style: {…} 하나)씩 바꾼다.
+//
+// 바꾸지 않는 구역: <head>, 머리글(빨강), 히어로(#top · 사진 위 흰 글자),
+// 빨간 상담 띠, 모바일 메뉴 서랍, 푸터. 이 구역 밖의 어두운 배경은 미색·흰색으로,
+// 흰 글자는 짙은 먹색으로, 회색 글자는 밝은 바탕에서 읽히는 회갈색으로 옮긴다.
+// 배경이 빨강(또는 네이버 초록)인 단위는 글자를 그대로 둔다 — 빨간 버튼의 흰 글자.
+const LT = {
+  red: '#B52B32', // #BD0D16 보다 채도를 낮춘 빨강. 흰 바탕 대비 약 5.6:1
+  redDeep: '#8F2027', // 누름 · 마우스오버
+  redOnDark: '#EF5A61', // 어두운 사진 위 빨간 글자(#FF3B45 를 조금 눅인 값)
+  ink: '#1C1A18',
+  base: '#F6F3EE', // 페이지 바탕(따뜻한 미색)
+  alt: '#EFEBE4', // 번갈아 쓰는 구역 바탕
+  card: '#FFFFFF',
+  line: 'rgba(28,25,22,.12)',
+};
+{
+  const before = template.length;
+  // 구역 찾기
+  const keep = [];
+  const span = (openNeedle, closeNeedle) => {
+    let from = 0;
+    for (;;) {
+      const a = template.indexOf(openNeedle, from);
+      if (a < 0) return;
+      const b = template.indexOf(closeNeedle, a);
+      if (b < 0) throw new Error('밝은 테마: ' + openNeedle + ' 의 끝을 못 찾았다');
+      keep.push([a, b + closeNeedle.length]);
+      from = b + closeNeedle.length;
+    }
+  };
+  keep.push([0, template.search(/<\/head>/i)]);
+  span('<header', '</header>');
+  span('<section id="top"', '</section>');
+  span('<section data-midcta', '</section>');
+  span('<footer', '</footer>');
+  {
+    const a = template.indexOf('<div id="mobile-menu"');
+    if (a >= 0) {
+      const ends = ['<nav data-classnav', '<aside data-rail'].map((n) => template.indexOf(n, a)).filter((i) => i > 0);
+      keep.push([a, Math.min(...ends)]);
+    }
+  }
+  const kept = (i) => keep.some(([a, b]) => i >= a && i < b);
+
+  const BG = {
+    '#000000': LT.base, '#000': LT.base, '#0B0B0C': LT.base,
+    '#0B0B0D': LT.card, '#0F0F11': LT.alt,
+    '#111': '#E8E3DB', '#111111': '#E8E3DB',
+    '#131317': '#FBFAF7', '#141416': '#FBFAF7', '#1A1A1D': '#FBFAF7', '#1F1F25': '#FBFAF7',
+    '#16161A': '#FBFAF7', '#15151A': '#FBFAF7', '#131315': '#FBFAF7', '#161618': '#FBFAF7',
+    '#232326': '#E4DFD7',
+  };
+  const TX = {
+    '#FFFFFF': LT.ink, '#FFF': LT.ink, '#EDEDED': '#2A2724', '#E6E6E6': '#2A2724',
+    '#C9C9C9': '#3E3A36', '#B5B5B5': '#5C5751', '#B4B4BA': '#5C5751', '#A8A8AC': '#5C5751',
+    '#9A9A9A': '#6B655E', '#8C8C8C': '#6B655E', '#8A8A8A': '#6B655E',
+    '#7A7A7A': '#7A746C', '#77777C': '#7A746C',
+    '#FF3B45': LT.red, '#FF5B63': LT.red,
+  };
+  const up = (h) => h.toUpperCase();
+  // 수업 과정의 단계 원(#33383F)은 스크립트가 매 프레임 어두운 배경을 직접 칠하므로 흰 글자를 둔다.
+  const RED_BG = /background(?:-color|Color)?\s*:\s*['"]?\s*(?:#BD0D16|#B01820|#E82530|#D6202A|#03C75A|#B52B32|#33383F|#FEE500)/i;
+  const whiteA = /rgba\(\s*255\s*,\s*255\s*,\s*255\s*,\s*([\d.]+)\s*\)/g;
+  let units = 0;
+  const swap = (unit) => {
+    units++;
+    const redBg = RED_BG.test(unit);
+    let u = unit.replace(
+      /(background(?:-color|Color)?\s*:\s*['"]?\s*)(#[0-9A-Fa-f]{3,6})\b/g,
+      (m, k, h) => (BG[up(h)] ? k + BG[up(h)] : m)
+    );
+    // React 쪽에는 "gi % 2 ? '#0B0B0D' : '#131317'" 처럼 조건식으로 고른 배경이 있다.
+    // 위 규칙은 'background:' 바로 뒤의 색만 잡으므로, 조건식 안의 따옴표 색을 따로 바꾼다.
+    u = u.replace(/(background\s*:\s*[^,'}]*\?\s*)'(#[0-9A-Fa-f]{3,6})'(\s*:\s*)'(#[0-9A-Fa-f]{3,6})'/g, (m, k, a, mid, b) =>
+      k + "'" + (BG[up(a)] || a) + "'" + mid + "'" + (BG[up(b)] || b) + "'");
+    if (!redBg) {
+      u = u
+        .replace(/((?<![-\w])color\s*:\s*['"]?\s*)(#[0-9A-Fa-f]{3,6})\b/g, (m, k, h) => (TX[up(h)] ? k + TX[up(h)] : m))
+        .replace(/((?<![-\w])color\s*:\s*['"]?\s*)rgba\(\s*255\s*,\s*255\s*,\s*255\s*,\s*[\d.]+\s*\)/g, (m, k) => k + '#3E3A36')
+        // 테두리 · 반투명 판: 흰색 반투명 → 먹색 반투명
+        .replace(whiteA, (m, a) => `rgba(28,25,22,${Math.min(0.16, Math.max(0.08, +a))})`);
+    }
+    // 빨간 빛 번짐 그림자와 빨간 그라데이션 띠는 걷어 낸다(장식이 'AI 티' 의 큰 몫이었다)
+    u = u
+      .replace(/box-?[sS]hadow\s*:\s*['"]?[^;'"]*rgba\(\s*189\s*,\s*13\s*,\s*22[^;'"]*['"]?/g, (m) =>
+        m.includes("'") ? "boxShadow: 'none'" : 'box-shadow:none')
+      .replace(/linear-gradient\(180deg,\s*#BD0D16,\s*rgba\(189,\s*13,\s*22,\s*0\)\)/gi, '#BD0D16')
+      // 섹션 구석에 깔린 빨간 · 주황 빛 번짐(radial-gradient)도 장식이다
+      .replace(/radial-gradient\(\s*circle\s*,\s*rgba\(\s*(?:189\s*,\s*13\s*,\s*22|255\s*,\s*86\s*,\s*60)[^)]*\)[^)]*\)/g, 'none');
+    return u;
+  };
+  // 인라인 style="…" 과 React style: {…} 를 단위로 처리
+  // 한 번의 치환으로 둘 다 처리한다 — 두 번에 나누면 첫 치환에서 글자 수가 바뀌어
+  // 위에서 잰 구역 위치가 어긋난다.
+  template = template.replace(/style="([^"]*)"|style:\s*\{[^{}]*\}/g, (m, css, at) => {
+    if (kept(at)) return m;
+    return css !== undefined ? 'style="' + swap(css) + '"' : swap(m);
+  });
+
+  // 'AI 티' 장식 정리 — 구역과 무관하게 페이지 전체
+  template = template
+    // 알약 모양 → 각진 모서리. 버튼 6px, 카드 12px 두 단계로만.
+    .replace(/border-radius\s*:\s*999px/g, 'border-radius:6px')
+    .replace(/borderRadius:\s*'999px'/g, "borderRadius: '6px'")
+    .replace(/border-radius\s*:\s*(1[6-9]|2\d)px/g, 'border-radius:12px')
+    .replace(/borderRadius:\s*'(1[6-9]|2\d)px'/g, "borderRadius: '12px'")
+    // 통통 튀는 이징 → 부드러운 감속
+    .replace(/cubic-bezier\(\s*\.22\s*,\s*1\.4\s*,\s*\.36\s*,\s*1\s*\)/g, 'cubic-bezier(.16,1,.3,1)')
+    .replace(/cubic-bezier\(\s*\.2\s*,\s*1\.25\s*,\s*\.34\s*,\s*1\s*\)/g, 'cubic-bezier(.16,1,.3,1)')
+    // 마우스를 따라 3D 로 기울던 카드, 뒤집히며 나타나던 합격 명단 → 끈다
+    .replace(/\s*data-lift="1"/g, '')
+    .replace(/'data-lift':\s*'1',\s*/g, '')
+    .replace(/'data-fx':\s*'flip',\s*/g, '');
+
+  // 빨강 조율: 페이지 어디에 남은 옛 빨강이든 새 값으로
+  const hexRe = (h) => new RegExp(h, 'gi');
+  template = template
+    .replace(hexRe('#BD0D16'), LT.red)
+    .replace(/189\s*,\s*13\s*,\s*22/g, '181,43,50')
+    .replace(hexRe('#97050C'), LT.redDeep)
+    .replace(hexRe('#B01820'), LT.redDeep);
+  // 남은 #FF3B45 는 어두운 구역(히어로 사진 등) 위의 빨간 글자다
+  template = template.replace(hexRe('#FF3B45'), LT.redOnDark);
+  // 히어로 사진 위의 빨간 빛 번짐(구역 유지로 위에서 빠진 것)도 걷는다
+  template = template.replace(/radial-gradient\(\s*circle\s*,\s*rgba\(181,43,50,[^)]*\)[^)]*\)/g, 'none');
+  console.log(`light theme  ${String(units).padStart(6)}     단위 · 구역 ${keep.length}곳 유지`);
+  void before;
+
+  // 덧씌우는 규칙. 템플릿의 마지막 <style> 끝에 붙여 소스 순서에서 가장 뒤에 오게
+  // 한다 — 모바일 규칙(mobileCss)이 !important 로 하단 바를 칠하므로 그보다 뒤,
+  // 그리고 선택자를 한 단계 더 구체적으로(html body …) 둔다.
+  const PAPERLOGY = 'https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/';
+  const ltCss = `
+  /* ── 밝은 테마 ── */
+  @font-face{font-family:'Paperlogy';src:url('${PAPERLOGY}Paperlogy-6SemiBold.woff2') format('woff2');font-weight:600;font-display:swap}
+  @font-face{font-family:'Paperlogy';src:url('${PAPERLOGY}Paperlogy-7Bold.woff2') format('woff2');font-weight:700;font-display:swap}
+  @font-face{font-family:'Paperlogy';src:url('${PAPERLOGY}Paperlogy-8ExtraBold.woff2') format('woff2');font-weight:800;font-display:swap}
+  /* 제목은 페이퍼로지. 본문은 그대로 Pretendard. */
+  h1,h2,h3,[data-hx=big],[data-hx=l]{font-family:'Paperlogy','Pretendard Variable',Pretendard,sans-serif!important;letter-spacing:-.025em!important}
+  body{background:${LT.base}}
+  /* 어두운 채로 두는 구역의 글자는 흰색(바탕 글자색이 먹색으로 바뀌었으므로 명시) */
+  header,#top,[data-midcta],footer,#mobile-menu{color:#FFFFFF}
+
+  /* 첫 화면 합격 슬라이드: 검정 판 → 미색 판 */
+  [data-heroslide],[data-heroslide]:hover,[data-heroslide]:focus{background:${LT.base}!important;color:${LT.ink}!important}
+  [data-hx=works]{background:${LT.base}!important}
+  [data-hx=kick]{color:#6B655E!important}[data-hx=kick] i{background:${LT.red}!important}
+  [data-hx=big] b{color:${LT.red}!important}
+  [data-hx=rows]{border-top-color:rgba(28,25,22,.16)!important}
+  [data-hx=r]{border-bottom-color:rgba(28,25,22,.1)!important}
+  [data-hx=r] em{color:#6B655E!important}
+  [data-hx=more]{color:${LT.ink}!important}
+  html:not([data-hs="1"]) [data-herodot]{background-color:rgba(28,25,22,.22)!important}
+  html:not([data-hs="1"]) [data-herodot="0"]{background-color:${LT.ink}!important}
+  @media (max-width:760px){
+    [data-hx=w] img{opacity:.14!important}
+    [data-heroslide]::after{background:linear-gradient(180deg,rgba(246,243,238,.92),rgba(246,243,238,.84) 50%,rgba(246,243,238,.95))!important}
+  }
+
+  /* 설명회 · 체험 버튼 */
+  [data-herobar] a{border-radius:6px!important;box-shadow:none!important}
+  [data-herobar] [data-hb=pri]{background:${LT.red}!important;border-color:${LT.red}!important;color:#FFFFFF!important}
+  [data-herobar] [data-hb=pri]:hover{background:${LT.redDeep}!important;border-color:${LT.redDeep}!important}
+  [data-herobar] [data-hb=sub]{background:#FFFFFF!important;color:${LT.ink}!important;border-color:rgba(28,25,22,.2)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  @media (max-width:860px){
+    html body [data-herobar]{background:rgba(255,255,255,.97)!important;border-top-color:rgba(28,25,22,.1)!important}
+  }
+
+  /* 빛 번짐 · 광택 장식 제거 */
+  [data-stepglow]{display:none!important}
+  [data-step]{box-shadow:none!important}
+
+  /* ── 사이드 탭: 아이콘 없는 세로 글자 탭 ──
+   * 화면 오른쪽 끝에 붙은 흰 탭 묶음. 예약상담만 빨강. 폭이 46px 이라 1440px 화면의
+   * 남는 여백(56px)에도 본문을 덮지 않는다. */
+  @media (min-width:861px){
+  html body .rail{right:0!important;gap:0!important;align-items:flex-end!important}
+  html body .rail .rail-i{writing-mode:vertical-rl;text-orientation:upright;height:auto!important;width:46px!important;
+    padding:16px 0!important;justify-content:center!important;border-radius:0!important;background:#FFFFFF!important;color:#3E3A36!important;
+    border:1px solid rgba(28,25,22,.14)!important;border-right:0!important;box-shadow:none!important;
+    -webkit-backdrop-filter:none!important;backdrop-filter:none!important;transform:none!important}
+  html body .rail .rail-i + .rail-i{border-top:0!important}
+  html body .rail .rail-i:first-child{border-top-left-radius:8px!important}
+  html body .rail .rail-i:nth-last-child(2){border-bottom-left-radius:8px!important}
+  html body .rail .rail-t{max-width:none!important;opacity:1!important;margin:0!important;overflow:visible!important;
+    font-size:13px!important;font-weight:700!important;letter-spacing:.14em!important}
+  html body .rail .pri{background:${LT.red}!important;color:#FFFFFF!important;border-color:${LT.red}!important}
+  html body .rail .rail-i:hover,html body .rail .rail-i:focus-visible{background:${LT.base}!important;color:${LT.red}!important}
+  html body .rail .pri:hover,html body .rail .pri:focus-visible{background:${LT.redDeep}!important;color:#FFFFFF!important}
+  html body .rail .rail-top{writing-mode:horizontal-tb;margin-top:10px!important;padding:11px 0!important;border-top:1px solid rgba(28,25,22,.14)!important;
+    border-radius:8px 0 0 8px!important}
+  html body .rail .rail-top .rail-t{font-size:11px!important;letter-spacing:.08em!important}
+  }
+
+  /* ── 모바일 하단 바 · 반 바로가기: 밝게, 글자만 ── */
+  @media (max-width:860px){
+    html body aside[data-rail]{background:rgba(255,255,255,.97)!important;border-top:1px solid rgba(28,25,22,.12)!important;
+      box-shadow:0 -4px 16px rgba(28,25,22,.06)!important;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))!important;gap:4px!important;
+      align-items:stretch!important}
+    html body aside[data-rail] > a{writing-mode:horizontal-tb!important;width:auto!important;height:56px!important;padding:0 2px!important;
+      border:0!important;border-radius:6px!important;background:transparent!important;color:#3E3A36!important}
+    html body aside[data-rail] > a.pri{background:${LT.red}!important;color:#FFFFFF!important;box-shadow:none!important}
+    html body aside[data-rail] .rail-t{font-size:12.5px!important;letter-spacing:-.03em!important}
+    html body aside[data-rail] > a[data-totop]{width:44px!important;height:44px!important;background:#FFFFFF!important;color:#3E3A36!important;
+      border:1px solid rgba(28,25,22,.16)!important;border-radius:6px!important;box-shadow:0 4px 14px rgba(28,25,22,.1)!important}
+    html body aside[data-rail] > a[data-totop] .rail-t{font-size:10.5px!important;letter-spacing:.04em!important}
+    html body [data-classnav]{background:rgba(255,255,255,.97)!important;border-top:1px solid rgba(28,25,22,.1)!important}
+    html body [data-classnav] > a{color:${LT.ink}!important;background:${LT.base}!important;border:1px solid rgba(28,25,22,.12)!important;border-radius:6px!important}
+  }
+`;
+  const last = template.lastIndexOf('</style>');
+  template = template.slice(0, last) + ltCss + template.slice(last);
 }
 
 // ── 원본 HTML 프리렌더 ──
