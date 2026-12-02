@@ -2529,6 +2529,49 @@ for (const [a, b] of [['1200', '1380'], ['1400', '1610'], ['1100', '1265'], ['10
   if (!n) throw new Error('CTA 정리: 질문 아래 버튼 묶음을 못 찾았다');
   template = template.replace(re, '');
 }
+// ── 오렌지 테마 (2026-12-02 원장 지시: 밝고 화사한 오렌지) ──
+// 팔레트
+//   선셋 오렌지 #F76707  머리글 · 큰 면(애니톡 캠퍼스 오렌지와 같은 계열)
+//   엠버        #D9480F  버튼 · 강조 글자(흰 바탕 대비 4.3:1)
+//   딥 엠버     #B23A0A  누름 · 마우스오버
+//   피치        #FFE8D6  옅은 강조 면
+//   크림        #FFF8F1  구역 바탕
+//   네이비      #1E2A4A  보조색 — 푸터 · 사이드 탭 · 원형 버튼(오렌지의 보색)
+// 앞 단계에서 정한 빨강 값(LT.*)을 마지막에 한 번에 옮긴다.
+const OR = { sun: '#F76707', ember: '#D9480F', deep: '#B23A0A', peach: '#FFE8D6', cream: '#FFF8F1', cream2: '#FFF1E4', navy: '#1E2A4A', onDark: '#FF8A3D' };
+{
+  const must = (from, to, what) => {
+    if (!template.includes(from)) throw new Error('오렌지 테마: ' + what + ' 자리를 못 찾았다');
+    template = template.split(from).join(to);
+  };
+  must('<header style="position:sticky;top:0;z-index:60;background:#B52B32;box-shadow:0 2px 20px rgba(0,0,0,.4)"',
+    `<header style="position:sticky;top:0;z-index:60;background:${OR.sun};box-shadow:0 2px 14px rgba(120,45,0,.18)"`, '머리글');
+  // 푸터: 검정 → 네이비, 회색 글자는 네이비 위에서 읽히는 값으로
+  const fa = template.indexOf('<footer'), fb = template.indexOf('</footer>', fa);
+  if (fa < 0 || fb < 0) throw new Error('오렌지 테마: 푸터');
+  const foot = template.slice(fa, fb)
+    .replace('background:#000000', `background:${OR.navy}`)
+    .replace('border-top:1px solid #1E1E1E', 'border-top:0')
+    .split('#5A5A5A').join('#8E97AE')
+    .split('#7A7A7A').join('#A9B0C2')
+    .split('#9A9A9A').join('#C9CEDA');
+  template = template.slice(0, fa) + foot + template.slice(fb);
+  template = template.replace(/#B52B32/gi, OR.ember)
+    .replace(/181\s*,\s*43\s*,\s*50/g, '217,72,15')
+    .replace(/#8F2027/gi, OR.deep)
+    .replace(/#EF5A61/gi, OR.onDark)
+    .replace(/#F6F3EE/gi, OR.cream)
+    .replace(/246\s*,\s*243\s*,\s*238/g, '255,248,241')
+    .replace(/#EFEBE4/gi, OR.cream2)
+    .replace(/#262523/gi, OR.navy);
+  // 머리글 단추와 사이드 탭 '예약상담'은 밝은 선셋 오렌지로
+  const css =
+    `html body .rail .pri{background:${OR.sun}!important}` +
+    `html body aside[data-rail] > a.pri{background:${OR.sun}!important}` +
+    `header a[data-cta="booking"]{color:${OR.ember}!important}`;
+  const last = template.lastIndexOf('</style>');
+  template = template.slice(0, last) + css + template.slice(last);
+}
 fs.writeFileSync(path.join(outDir, 'index.html'), template);
 {
   const back = fs.readFileSync(path.join(outDir, 'index.html'), 'utf8');
