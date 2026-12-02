@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>묻고 답하기 | 일산애니톡만화애니학원</title>
+<meta name="description" content="일산애니톡만화애니학원 묻고 답하기. 수업, 반 편성, 입시 준비에 대해 궁금한 점을 남기시면 학원이 직접 답변합니다.">
+<link rel="canonical" href="https://ilsan.anitok.com/qna/">
+<meta name="robots" content="index,follow">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.jpg">
+<link rel="stylesheet" href="/fonts/pretendard.css">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-FT5DQ3M85P"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-FT5DQ3M85P');</script>
+<style>
+  :root{--red:#B52B32;--red-d:#8F2027;--ink:#1C1A18;--sub:#6B655E;--line:rgba(28,25,22,.12);--bg:#FFFFFF;--alt:#F6F4F1;--char:#262523}
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:'Pretendard Variable',Pretendard,-apple-system,'Apple SD Gothic Neo',sans-serif;line-height:1.7;word-break:keep-all}
+  a{color:inherit}
+  .top{background:var(--char);color:#fff}
+  .top .in{max-width:960px;margin:0 auto;padding:0 20px;height:60px;display:flex;align-items:center;justify-content:space-between}
+  .top a{text-decoration:none;font-weight:800;letter-spacing:-.02em}
+  .top .home{font-size:13px;font-weight:600;color:rgba(255,255,255,.75)}
+  main{max-width:960px;margin:0 auto;padding:clamp(48px,7vw,88px) 20px 96px}
+  .kick{font-size:12px;font-weight:700;letter-spacing:.2em;color:var(--red)}
+  h1{margin:10px 0 0;font-size:clamp(28px,4vw,40px);line-height:1.25;letter-spacing:-.035em}
+  form{margin-top:32px;padding:24px;border:1px solid var(--line);border-radius:12px;background:var(--alt)}
+  label{display:block;font-size:13px;font-weight:700;color:var(--sub);margin-bottom:6px}
+  input[type=text],input[type=password],textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1px solid rgba(28,25,22,.2);border-radius:6px;padding:12px 14px}
+  textarea{min-height:130px;resize:vertical}
+  input:focus,textarea:focus{outline:2px solid var(--red);outline-offset:-1px;border-color:transparent}
+  .row{margin-top:14px}
+  .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+  .act{margin-top:16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  button{font:inherit;cursor:pointer}
+  .btn{background:var(--red);color:#fff;border:0;border-radius:6px;padding:13px 26px;font-size:15px;font-weight:800}
+  .btn:hover{background:var(--red-d)}
+  .btn[disabled]{opacity:.5;cursor:default}
+  .ghost{background:#fff;color:var(--ink);border:1px solid rgba(28,25,22,.2);border-radius:6px;padding:9px 16px;font-size:13px;font-weight:700}
+  .warn{font-size:13px;color:var(--sub)}
+  .msg{font-size:14px;font-weight:700;color:var(--red)}
+  .list{margin-top:48px;border-top:1px solid var(--ink)}
+  .post{padding:26px 0;border-bottom:1px solid var(--line)}
+  .meta{display:flex;gap:10px;align-items:baseline;font-size:13px;color:var(--sub)}
+  .meta b{font-size:15px;color:var(--ink)}
+  .body{margin-top:8px;white-space:pre-wrap;font-size:15.5px}
+  .reply{margin-top:16px;padding:16px 18px;background:var(--alt);border-left:2px solid var(--red)}
+  .reply .who{font-size:12.5px;font-weight:800;color:var(--red)}
+  .reply .body{margin-top:4px;font-size:15px}
+  .empty{padding:40px 0;color:var(--sub);text-align:center}
+</style>
+</head>
+<body>
+<header class="top"><div class="in"><a href="/">일산애니톡만화애니학원</a><a class="home" href="/">홈으로</a></div></header>
+<main>
+  <div class="kick">Q&amp;A</div>
+  <h1>묻고 답하기</h1>
+
+  <form id="f" autocomplete="off" novalidate>
+    <div><label for="nm">이름</label><input type="text" id="nm" maxlength="20" placeholder="예) 중2 학부모"></div>
+    <div class="row"><label for="bd">내용</label><textarea id="bd" maxlength="2000"></textarea></div>
+    <div class="hp" aria-hidden="true"><input type="text" id="hp" tabindex="-1"></div>
+    <div class="act"><button class="btn" id="go" type="submit">질문 남기기</button><span class="warn">공개 게시판입니다. 전화번호는 적지 마세요.</span><span class="msg" id="msg" role="status"></span></div>
+  </form>
+
+  <div class="list" id="list"><div class="empty">불러오는 중…</div></div>
+</main>
+<script>
+(function(){
+  var opened = Date.now();
+  var $ = function(id){ return document.getElementById(id); };
+  function fmt(iso){ var d=new Date(iso); return d.getFullYear()+'.'+('0'+(d.getMonth()+1)).slice(-2)+'.'+('0'+d.getDate()).slice(-2); }
+  function el(tag, cls, text){ var e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
+  function render(posts){
+    var L=$('list'); L.innerHTML='';
+    if(!posts.length){ L.appendChild(el('div','empty','아직 질문이 없습니다.')); return; }
+    posts.forEach(function(p){
+      var a=el('article','post');
+      var m=el('div','meta'); m.appendChild(el('b',null,p.name)); m.appendChild(el('span',null,fmt(p.at))); a.appendChild(m);
+      a.appendChild(el('div','body',p.body));
+      (p.replies||[]).forEach(function(r){ var x=el('div','reply'); x.appendChild(el('div','who','일산애니톡 답변 · '+fmt(r.at))); x.appendChild(el('div','body',r.body)); a.appendChild(x); });
+      L.appendChild(a);
+    });
+  }
+  var posts=[];
+  fetch('/api/qna',{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){ posts=d.posts||[]; render(posts); })
+    .catch(function(){ $('list').innerHTML='<div class="empty">목록을 불러오지 못했습니다. 잠시 후 다시 열어 주세요.</div>'; });
+  $('f').addEventListener('submit', function(e){
+    e.preventDefault();
+    var name=$('nm').value.trim(), body=$('bd').value.trim();
+    if(!name){ $('msg').textContent='이름을 적어 주세요.'; return; }
+    if(body.length<5){ $('msg').textContent='내용을 5자 이상 적어 주세요.'; return; }
+    $('go').disabled=true; $('msg').textContent='';
+    fetch('/api/qna',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:name,body:body,hp:$('hp').value,t:opened})})
+      .then(function(r){ return r.json().then(function(d){ return {ok:r.ok,d:d}; }); })
+      .then(function(x){
+        $('go').disabled=false;
+        if(!x.ok){ $('msg').textContent=x.d.error||'다시 시도해 주세요.'; return; }
+        if(x.d.post){ posts.unshift(x.d.post); render(posts); }
+        $('bd').value=''; $('msg').textContent='등록했습니다. 답변은 이 페이지에 달립니다.';
+        if(typeof gtag==='function') gtag('event','qna_submit',{location:'qna'});
+      })
+      .catch(function(){ $('go').disabled=false; $('msg').textContent='다시 시도해 주세요.'; });
+  });
+})();
+</script>
+</body>
+</html>

@@ -2502,6 +2502,22 @@ const LT = {
   one(/<\/body>/, (m) => js + m, '본문 끝');
 }
 
+// ── 묻고 답하기(/qna/) 링크 (2026-12-02) ──
+// 상단 메뉴 · 모바일 메뉴는 '자주 묻는 질문' 바로 뒤에, 푸터는 '학원 이야기' 앞에 둔다.
+{
+  const dup = (re, fn, what) => {
+    const n = (template.match(re) || []).length;
+    if (!n) throw new Error('묻고 답하기 링크: ' + what + ' 자리를 못 찾았다');
+    template = template.replace(re, fn);
+  };
+  dup(/<a href="#faq" data-nav="1"[^>]*>자주 묻는 질문<\/a>/g,
+    (m) => m + m.replace('href="#faq"', 'href="/qna/"').replace('자주 묻는 질문', '묻고 답하기'), '상단 메뉴');
+  dup(/<a href="#faq" data-menuitem="1"[^>]*>자주 묻는 질문<span[^>]*>→<\/span><\/a>/g,
+    (m) => m + m.replace('href="#faq"', 'href="/qna/"').replace('자주 묻는 질문', '묻고 답하기'), '모바일 메뉴');
+  dup(/(<a href="#tuition" data-tuition-open="1")/g,
+    (m) => '<a href="/qna/" data-cta="qna" data-loc="footer" style="color:#9A9A9A;margin-right:14px">묻고 답하기</a>' + m, '푸터');
+}
+
 // ── 가로폭 15% 넓히기 (2026-12-02 원장 지시) ──
 for (const [a, b] of [['1200', '1380'], ['1400', '1610'], ['1100', '1265'], ['1040', '1196']]) {
   template = template.split('max-width:' + a + 'px').join('max-width:' + b + 'px');

@@ -1,0 +1,8 @@
+{
+  "private": true,
+  "name": "ilsan-anitok",
+  "description": "정적 사이트 + Q&A 게시판 API(/api/qna). 빌드 단계는 없다.",
+  "dependencies": {
+    "@vercel/blob": "2.9.0"
+  }
+}
