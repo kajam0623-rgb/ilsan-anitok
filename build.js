@@ -112,7 +112,7 @@ const SEMINAR = {
 // 있어서, 일·월에 광고를 보고 들어온 학부모는 "예약 가능한 날짜가 없습니다"를
 // 보고 나간다(2026-11-30 진단: 예약 5 + 체험 2 + 설명회 2 = 9곳이 같은 상품).
 // 그래서 예약 옆에 전화와 문자를 같은 무게로 세운다. 문자는 일·월에도 쌓이고
-// 문자 전용 번호(010-8017-2001)로 온다(2026-12-02 원장 지시 — 원장 개인 휴대폰 번호는 사이트에서 뺀다).
+// 2026-12-02 원장 지시: 문자 대신 카카오톡 채널로 받는다. 휴대폰 번호는 사이트에 두지 않는다.
 // 무료 체험 전용 예약 상품 주소. 네이버 예약에 체험 상품이 생기면 이 한 줄만
 // 채운다. 비어 있으면 지금처럼 상담 상품({ { bookingUrl } })으로 보낸다.
 const TRIAL_URL = null;
@@ -120,8 +120,6 @@ const TRIAL_URL = null;
 const CONTACT = {
   telText: '031-994-3134',
   telHref: 'tel:0319943134',
-  smsText: '010-8017-2001',
-  smsNumber: '01080172001',
   // 네이버 톡톡. 플레이스(place 1650678101) 하단 '톡톡' 버튼이 실제로 여는 주소를
   // 그대로 옮겼다(2026-11-30 확인 — talk.naver.com/ct/w4rn5j → 채널명 '애니톡
   // 만화애니웹툰학원'). 저장소에는 톡톡 주소가 없었고, 없는 채널을 지어내지 않는다는
@@ -132,7 +130,7 @@ const CONTACT = {
   closed: '일·월 휴무',
 };
 // ?&body= : 안드로이드는 ? 뒤의 body 를, 아이폰은 & 뒤의 body 를 읽는다.
-const smsTo = (body) => `sms:${CONTACT.smsNumber}?&body=` + encodeURIComponent(body);
+
 
 // ── 수강료 (2026-11-30) ───────────────────────────────────────────────────────
 // 학부모가 상담 전에 가장 먼저 묻는 것이 수강료인데, 사이트에는 '수강료 · 만원 ·
@@ -892,7 +890,6 @@ const CHIP_TALK =
 const contactChips = (loc, align = 'flex-start', smsBody = '상담 문의합니다.\n이름 / 학년 : ') =>
   `<div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:${align}">` +
   `<a href="${CONTACT.telHref}" data-cta="tel" data-loc="${loc}" style="${CHIP}">${ICON_PHONE}전화 ${CONTACT.telText}</a>` +
-  `<a href="${smsTo(smsBody)}" data-cta="sms" data-loc="${loc}" style="${CHIP}">${ICON_SMS}문자 ${CONTACT.smsText}</a>` +
   `<a href="${escHtml(CONTACT.talk)}" target="_blank" rel="noopener" data-cta="kakao" data-loc="${loc}" style="${CHIP_TALK}">${ICON_TALK}카카오톡 문의</a>` +
   '</div>';
 
@@ -936,10 +933,9 @@ const seminarApply = (t) => {
     : `<a href="${CONTACT.telHref}" data-cta="seminar" data-loc="seminar-${t.key}" ` +
       'style="display:inline-flex;align-items:center;gap:8px;padding:14px 26px;background:#BD0D16;color:#FFFFFF;' +
       `font-size:15px;font-weight:800;border-radius:999px;text-decoration:none">${ICON_PHONE}전화로 신청 ${CONTACT.telText}</a>` +
-      `<a href="${smsTo(smsBody)}" data-cta="seminar" data-loc="seminar-${t.key}" ` +
-      'style="display:inline-flex;align-items:center;gap:8px;padding:14px 26px;background:transparent;color:#FFFFFF;' +
-      'border:1px solid rgba(255,255,255,.45);font-size:15px;font-weight:700;border-radius:999px;text-decoration:none">' +
-      `${ICON_SMS}문자로 신청</a>`;
+      `<a href="${escHtml(CONTACT.talk)}" target="_blank" rel="noopener" data-cta="kakao" data-loc="seminar-${t.key}" ` +
+      'style="display:inline-flex;align-items:center;gap:8px;padding:14px 26px;background:#FEE500;color:#191919;' +
+      'font-size:15px;font-weight:800;border-radius:999px;text-decoration:none">카카오톡으로 신청</a>';
   return '<div style="display:flex;flex-wrap:wrap;gap:10px">' + apply + '</div>';
 };
 const seminarCard = (t, i) =>
@@ -952,8 +948,6 @@ const seminarCard = (t, i) =>
   // 두 카드의 버튼 높이를 맞추려고 남는 세로 공간을 버튼 위에 몰아 준다.
   '<div style="margin-top:auto;padding-top:24px">' +
   seminarApply(t) +
-  '<p style="margin:16px 0 0;font-size:13px;line-height:1.75;color:#8C8C8C;word-break:keep-all">' +
-  `전화·문자는 ${CONTACT.hours}에 받고, ${CONTACT.closed}에는 문자로 남겨 주세요.</p>` +
   '</div></div>';
 const seminarSection = !seminarOn
   ? ''
@@ -972,14 +966,10 @@ const seminarSection = !seminarOn
     // 카드 아래에 전화·문자·톡톡을 다시 한 번 크게 둔다.
     '<div style="margin-top:28px;padding:22px clamp(20px,2.4vw,26px);background:#16161A;' +
     'border:1px solid rgba(255,255,255,.1);border-radius:16px;text-align:left">' +
-    '<div style="font-size:15.5px;font-weight:800;color:#FFFFFF;word-break:keep-all">설명회 신청은 전화와 문자로 받습니다</div>' +
-    `<div style="margin-top:9px;font-size:13.5px;line-height:1.9;color:#9A9A9A;word-break:keep-all">` +
-    `전화 ${CONTACT.telText} · ${CONTACT.hours}<br>` +
-    `문자 ${CONTACT.smsText} · ${CONTACT.closed}에도 접수됩니다 — 이름 · 학년 · 인원과 희망 시간(오후 2시 / 4시)을 적어 보내 주세요.</div>` +
+    '<div style="font-size:15.5px;font-weight:800;color:#FFFFFF;word-break:keep-all">설명회 신청은 전화와 카카오톡으로 받습니다</div>' +
     '<div style="margin-top:16px">' +
     contactChips('seminar', 'flex-start', '12월 13일 입시설명회 신청합니다.\n이름 / 학년 / 인원 : \n희망 시간 : 오후 2시 / 4시') +
     '</div>' +
-    `<p style="margin:16px 0 0;font-size:13px;color:#77777C;word-break:keep-all">${escHtml(TRIAL_NOTE)} — 설명회와 별도로 언제든 신청하실 수 있습니다.</p>` +
     '</div>' +
     '</div></section>';
 
@@ -994,8 +984,6 @@ const midBand =
   `<p style="margin:10px 0 0;font-size:15px;color:rgba(255,255,255,.88);word-break:keep-all">${escHtml(TRIAL_NOTE)}</p>` +
   // 체험은 네이버 예약(무료상담)으로도 되지만 그 상품도 일·월은 잠겨 있다. 띠 안에
   // 전화·문자와 받는 시간을 한 줄 더 두어, 주말에 들어온 사람이 막히지 않게 한다.
-  `<p style="margin:8px 0 0;font-size:13.5px;line-height:1.75;color:rgba(255,255,255,.82);word-break:keep-all">` +
-  `전화 ${CONTACT.telText} · 문자 ${CONTACT.smsText} · 상담 ${CONTACT.hours}, ${CONTACT.closed}일에는 문자로 접수</p>` +
   // 반을 고르는 띠에 1분 테스트로 가는 길을 하나 둔다(2026-11-29). 수업과목을
   // 읽고도 '우리 아이가 어느 반인지' 모르는 사람이 여기서 멈춘다.
   '<a href="/test/" data-cta="test" data-loc="classes-band" style="display:inline-flex;align-items:center;gap:6px;margin-top:12px;font-size:14px;font-weight:700;color:#FFFFFF;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px">1분 진로 테스트로 우리 아이 반 찾기 →</a>' +
@@ -1069,7 +1057,7 @@ const tuitionSection =
   contactChips('tuition', 'center') +
   '</div>' +
   `<p style="margin:14px 0 0;text-align:center;font-size:13px;line-height:1.8;color:#77777C;word-break:keep-all">` +
-  `상담 가능 시간 ${CONTACT.hours} / ${CONTACT.closed} · 문자는 언제든 접수</p>` +
+  `상담 가능 시간 ${CONTACT.hours} / ${CONTACT.closed} · 카카오톡은 언제든 접수</p>` +
   '</div></section>';
 seo(
   /(\{\{ classGroups \}\}\s*<\/div>\s*<\/section>)/,
@@ -1089,21 +1077,19 @@ if (!template.includes('id="tuition"')) throw new Error('수강료: 섹션을 �
 const FEEDBACK = {
   telText: '031-994-3134',
   telHref: 'tel:0319943134',
-  smsText: '010-8017-2001',
-  smsNumber: '01080172001',
   // 문자 앱이 열리며 이 문장이 본문에 미리 들어간다. 사진은 사람이 직접 붙인다.
   smsBody: '그림 첨삭 신청합니다.\n이름 / 학년 : \n그림 : (사진 1장 첨부)',
   kakao: null,
 };
 // ?&body= : 안드로이드는 ? 뒤의 body 를, 아이폰은 & 뒤의 body 를 읽는다.
-const smsHref = `sms:${FEEDBACK.smsNumber}?&body=` + encodeURIComponent(FEEDBACK.smsBody);
+
 const FB_TEL = escHtml(FEEDBACK.telText);
-const FB_SMS = escHtml(FEEDBACK.smsText);
+
 const FB_ROW =
   'display:flex;gap:14px;padding:13px 0;border-top:1px solid rgba(255,255,255,.08)';
 const FB_STEPS = [
   ['01', '그림 한 장', '스케치, 낙서, 아이패드 그림 모두 괜찮습니다.'],
-  ['02', '문자로 보내기', `${FB_SMS} 로 사진과 함께 이름·학년을 적어 주세요.`],
+  ['02', '카카오톡으로 보내기', '사진과 함께 이름·학년을 적어 주세요.'],
   ['03', '3줄 피드백', '잘하고 있는 것, 고칠 한 가지, 다음에 그려 볼 것.'],
 ];
 const FB_LINES = [
@@ -1123,7 +1109,7 @@ const feedbackSection =
   '<div style="font-size:12px;font-weight:800;letter-spacing:.22em;color:#FF3B45">FREE FEEDBACK</div>' +
   '<h2 style="margin:14px 0 0;font-size:clamp(28px,3.4vw,44px);line-height:1.24;letter-spacing:-.045em;font-weight:800;word-break:keep-all">그림 1장이면<br>충분합니다</h2>' +
   '<p style="margin:18px 0 0;font-size:clamp(15px,1.35vw,17px);line-height:1.8;color:#C9C9C9;word-break:keep-all">' +
-  '평소에 그린 그림 1장을 문자로 보내 주세요. 원장이 직접 보고 <b style="color:#FFFFFF">3줄로 답장</b>을 드립니다. ' +
+  '평소에 그린 그림 1장을 카카오톡으로 보내 주세요. 원장이 직접 보고 <b style="color:#FFFFFF">3줄로 답장</b>을 드립니다. ' +
   '상담 예약도, 학원 방문도 필요 없습니다.</p>' +
   '<div style="margin-top:26px">' +
   FB_STEPS.map(
@@ -1135,18 +1121,15 @@ const feedbackSection =
   ).join('') +
   '</div>' +
   '<div style="margin-top:30px" data-fbbtns="1">' +
-  `<a href="${smsHref}" data-cta="feedback" data-loc="feedback" style="display:inline-flex;align-items:center;gap:8px;padding:16px 28px;background:#BD0D16;color:#FFFFFF;font-size:16px;font-weight:800;border-radius:999px;text-decoration:none">문자로 그림 보내기 →</a>` +
+  `<a href="${escHtml(CONTACT.talk)}" target="_blank" rel="noopener" data-cta="kakao" data-loc="feedback" style="display:inline-flex;align-items:center;gap:8px;padding:16px 28px;background:#FEE500;color:#191919;font-size:16px;font-weight:800;border-radius:999px;text-decoration:none">카카오톡으로 그림 보내기 →</a>` +
   `<a href="${FEEDBACK.telHref}" data-cta="tel" data-loc="feedback" style="display:inline-flex;align-items:center;gap:8px;padding:16px 26px;border:1px solid rgba(255,255,255,.3);color:#FFFFFF;font-size:16px;font-weight:700;border-radius:999px;text-decoration:none">${FB_TEL}</a>` +
   // 네이버 톡톡 (2026-11-30). 저장소에는 없던 채널이지만 플레이스가 실제로 여는
   // 주소가 있어 그대로 걸었다(CONTACT.talk 주석 참고). 문자를 어려워하는
   // 사람에게는 카톡처럼 바로 말을 거는 통로가 하나 더 있는 편이 낫다.
-  `<a href="${escHtml(CONTACT.talk)}" target="_blank" rel="noopener" data-cta="kakao" data-loc="feedback" style="display:inline-flex;align-items:center;gap:8px;padding:16px 26px;background:#FEE500;color:#191919;font-size:16px;font-weight:800;border-radius:999px;text-decoration:none">카카오톡으로 문의 →</a>` +
   (FEEDBACK.kakao
     ? `<a href="${escHtml(FEEDBACK.kakao)}" target="_blank" rel="noopener" data-cta="kakao" data-loc="feedback" style="display:inline-flex;align-items:center;gap:8px;padding:16px 26px;background:#FEE500;color:#191919;font-size:16px;font-weight:800;border-radius:999px;text-decoration:none">카카오톡으로 보내기 →</a>`
     : '') +
   '</div>' +
-  '<p style="margin:14px 0 0;font-size:13.5px;line-height:1.7;color:#8C8C8C;word-break:keep-all">' +
-  '문자 앱이 열리면 사진을 첨부해 보내 주세요. 답장은 같은 번호로 드립니다.</p>' +
   '</div>' +
   // 답장이 어떻게 생겼는지 미리 보여 준다. 무료 첨삭이 무엇을 주는지 모르면 누르지 않는다.
   '<div style="background:#131317;border:1px solid rgba(255,255,255,.08);border-radius:22px;padding:clamp(24px,3vw,34px);text-align:left;box-shadow:0 30px 70px rgba(0,0,0,.45)">' +
@@ -1160,8 +1143,6 @@ const feedbackSection =
       `<div style="font-size:12px;font-weight:800;color:#8C8C8C;letter-spacing:.02em">${k}</div>` +
       `<div style="margin-top:6px;font-size:15px;line-height:1.75;color:#EDEDED;word-break:keep-all">${v}</div></div>`
   ).join('') +
-  '<p style="margin:20px 0 0;font-size:13px;line-height:1.65;color:#77777C;word-break:keep-all">' +
-  '학생이 그린 그림이면 무엇이든 됩니다. 잘 그린 그림이 아니어도 괜찮습니다.</p>' +
   '</div>' +
   '</div>' +
   // 다음 행동이 '어느 반인지' 모르는 사람을 위한 1분 테스트로 이어진다.
@@ -1169,7 +1150,6 @@ const feedbackSection =
   '<span style="flex:1 1 320px;min-width:0;text-align:left">' +
   '<span style="display:block;font-size:12px;font-weight:800;letter-spacing:.16em;color:#FF3B45">1분 진로 테스트</span>' +
   '<span style="display:block;margin-top:8px;font-size:clamp(17px,1.8vw,21px);font-weight:800;letter-spacing:-.03em;line-height:1.4;word-break:keep-all">어느 반부터 시작할지 모르겠다면, 5문항으로 확인해 보세요</span>' +
-  '<span style="display:block;margin-top:6px;font-size:14px;line-height:1.7;color:#9A9A9A;word-break:keep-all">학년과 목표, 관심 분야에 맞는 반과 준비 순서를 알려 드립니다.</span>' +
   '</span>' +
   '<span style="flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;padding:14px 24px;border:1px solid rgba(255,255,255,.28);border-radius:999px;font-size:15px;font-weight:800;white-space:nowrap">테스트 시작하기 →</span>' +
   '</a></div></section>';
@@ -1570,6 +1550,7 @@ if (GA_ID) {
     // 문자로 그림·결과를 보내는 버튼(2026-11-29). 전화와 같은 자리에서 한 번 세고,
     // 어떤 버튼이었는지는 아래 cta_click 이 cta_type 으로 함께 남긴다.
     'if(h.indexOf("sms:")===0){gtag("event","sms_click",{cta_type:c||"sms",location:loc,link_url:h});}' +
+    'if(h.indexOf("pf.kakao.com")>-1){gtag("event","kakao_click",{cta_type:c||"kakao",location:loc,link_url:h});}' +
     'if(h.indexOf("booking.naver.com")>-1){gtag("event","naver_booking_click",' +
     '{cta_type:c||"booking",location:loc,link_url:a.href});}' +
     'if(!c)return;' +
