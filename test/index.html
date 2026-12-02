@@ -218,11 +218,6 @@
           </div>
           <div class="start">
             <button type="button" class="btn btn-pri" id="startBtn">테스트 시작하기 →</button>
-            <button type="button" class="btn btn-gho" id="howBtn">어떤 질문인가요?</button>
-          </div>
-          <div class="intro-note" id="howBox" hidden>
-            <b>묻는 것</b> — 학년, 지금 목표, 끌리는 분야, 일주일 연습 시간, 목표 시기.<br>
-            <b>나오는 것</b> — 진로 유형, 추천 반, 이어지는 길.
           </div>
         </div>
         <div class="know">
@@ -525,11 +520,6 @@
     try { if (typeof gtag === 'function') gtag('event', name, params || {}); } catch (e) {}
   }
 
-  $('howBtn').addEventListener('click', function () {
-    var b = $('howBox');
-    b.hidden = !b.hidden;
-    this.textContent = b.hidden ? '어떤 질문인가요?' : '접기';
-  });
 
   $('startBtn').addEventListener('click', function () {
     idx = 0; answers = [];

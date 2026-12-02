@@ -332,7 +332,7 @@ const header = () =>
   `</div></header>`;
 
 const ctaBox = (where) =>
-  `<div class="cta-box"><p>궁금한 점은 상담으로 바로 확인하실 수 있습니다.<br>${ORG} · 일산 백마학원가</p>` +
+  `<div class="cta-box"><p>${ORG} · 일산 백마학원가</p>` +
   `<div class="row">` +
   `<a class="primary" href="${BOOKING}" target="_blank" rel="noopener" data-cta="booking" data-loc="${where}">네이버 예약 상담 신청 →</a>` +
   `<a class="ghost" href="tel:${TEL}" data-cta="tel" data-loc="${where}">${TEL}</a>` +
@@ -572,15 +572,6 @@ fs.writeFileSync(
       header() +
       `<main class="wide"><h1>학원 이야기</h1>` +
       `<p style="margin-bottom:14px">일산 백마학원가에서 만화 · 웹툰 · 애니메이션을 가르치며 정리한 이야기입니다.</p>` +
-      `<p class="tally">${(() => {
-        const n = new Map();
-        for (const p of posts) {
-          const c = category(p.meta.category) || '기타';
-          n.set(c, (n.get(c) || 0) + 1);
-        }
-        const parts = [...n.entries()].sort((a, b) => b[1] - a[1]).map(([c, k]) => `${esc(c)} ${k}편`);
-        return `글 ${posts.length}편 · ` + parts.join(' · ');
-      })()}</p>` +
       `<div class="cards">${cards}</div>` +
       ctaBox('blog-index') +
       `</main>` +
