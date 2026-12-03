@@ -2517,6 +2517,48 @@ const LT = {
     (m) => '<a href="/qna/" data-cta="qna" data-loc="footer" style="color:#9A9A9A;margin-right:14px">묻고 답하기</a>' + m, '푸터');
 }
 
+// ── 작품 갤러리 크게 보기 (2026-12-03 원장 지시) ──
+// 갤러리 썸네일은 200px 높이로 잘려 있다. 마우스를 올리면 살짝 커지고, 누르면 잘리지
+// 않은 원본 비율로 화면 가운데에 띄운다. 좌우 화살표 · 키보드(←→ · Esc) · 바깥 누르기로
+// 넘기고 닫는다. 원본이 560px 폭이라 원래 크기의 1.6배까지만 키운다(그 이상은 흐려진다).
+{
+  const css =
+    '[data-galgrid] figure > div{cursor:zoom-in}' +
+    '[data-galgrid] img{transition:transform .6s cubic-bezier(.16,1,.3,1)!important}' +
+    '@media (hover:hover){[data-galgrid] figure:hover img{transform:scale(1.05)!important}}' +
+    '.glb{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;background:rgba(14,12,10,.88);padding:56px 64px}' +
+    '.glb.on{display:flex}' +
+    '.glb figure{margin:0;display:flex;flex-direction:column;align-items:center;max-width:100%;max-height:100%}' +
+    '.glb img{display:block;max-width:100%;max-height:calc(100vh - 150px);border-radius:6px;box-shadow:0 20px 60px rgba(0,0,0,.45);background:#222}' +
+    '.glb figcaption{margin-top:14px;color:#F2EEE8;font-size:14px;font-weight:600;text-align:center}' +
+    '.glb button{position:absolute;border:0;background:rgba(255,255,255,.12);color:#fff;width:48px;height:48px;border-radius:50%;font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center}' +
+    '.glb button:hover{background:rgba(255,255,255,.24)}' +
+    '.glb .x{top:16px;right:16px}.glb .pv{left:14px;top:50%;margin-top:-24px}.glb .nx{right:14px;top:50%;margin-top:-24px}' +
+    '@media (max-width:760px){.glb{padding:56px 10px}.glb .pv,.glb .nx{top:auto;bottom:18px;margin:0}.glb .pv{left:calc(50% - 60px)}.glb .nx{right:calc(50% - 60px)}}';
+  const js =
+    '<script>(function(){var box,img,cap,list=[],at=0;' +
+    'function build(){box=document.createElement("div");box.className="glb";box.setAttribute("role","dialog");box.setAttribute("aria-modal","true");' +
+    'box.innerHTML=\'<button class="x" type="button" aria-label="닫기">&times;</button><button class="pv" type="button" aria-label="이전">&#8249;</button><button class="nx" type="button" aria-label="다음">&#8250;</button><figure><img alt=""><figcaption></figcaption></figure>\';' +
+    'document.body.appendChild(box);img=box.querySelector("img");cap=box.querySelector("figcaption");' +
+    'box.addEventListener("click",function(e){var t=e.target;if(t.closest(".pv"))return go(-1);if(t.closest(".nx"))return go(1);if(t===img)return;close()});}' +
+    'function show(){var i=list[at];img.onload=function(){var w=img.naturalWidth;img.style.width="";img.style.maxWidth="min(100%,"+Math.round(w*1.6)+"px)"};' +
+    'img.src=i.currentSrc||i.src;img.alt=i.alt||"";cap.textContent=i.alt||"";' +
+    'box.querySelector(".pv").style.display=box.querySelector(".nx").style.display=list.length>1?"":"none"}' +
+    'function go(d){at=(at+d+list.length)%list.length;show()}' +
+    'function close(){box.classList.remove("on");document.documentElement.style.overflow=""}' +
+    'document.addEventListener("click",function(e){var f=e.target&&e.target.closest?e.target.closest("[data-galgrid] figure"):null;if(!f)return;' +
+    'var g=f.closest("[data-galgrid]");list=[].slice.call(g.querySelectorAll("img"));var i=f.querySelector("img");at=Math.max(0,list.indexOf(i));' +
+    'if(!box)build();show();box.classList.add("on");document.documentElement.style.overflow="hidden";' +
+    'if(typeof gtag==="function")gtag("event","gallery_open",{location:(g.closest("section")||{}).id||"gallery"})});' +
+    'document.addEventListener("keydown",function(e){if(!box||!box.classList.contains("on"))return;if(e.key==="Escape")close();else if(e.key==="ArrowLeft")go(-1);else if(e.key==="ArrowRight")go(1)});' +
+    '})();<\/script>';
+  const last = template.lastIndexOf('</style>');
+  template = template.slice(0, last) + css + template.slice(last);
+  const n = (template.match(/<\/body>/g) || []).length;
+  if (n !== 1) throw new Error('갤러리 크게 보기: </body> ' + n + '곳');
+  template = template.replace('</body>', js + '</body>');
+}
+
 // ── 가로폭 15% 넓히기 (2026-12-02 원장 지시) ──
 for (const [a, b] of [['1200', '1380'], ['1400', '1610'], ['1100', '1265'], ['1040', '1196']]) {
   template = template.split('max-width:' + a + 'px').join('max-width:' + b + 'px');
