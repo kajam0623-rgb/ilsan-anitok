@@ -2536,13 +2536,14 @@ const LT = {
     '.glb .x{top:16px;right:16px}.glb .pv{left:14px;top:50%;margin-top:-24px}.glb .nx{right:14px;top:50%;margin-top:-24px}' +
     '@media (max-width:760px){.glb{padding:56px 10px}.glb .pv,.glb .nx{top:auto;bottom:18px;margin:0}.glb .pv{left:calc(50% - 60px)}.glb .nx{right:calc(50% - 60px)}}';
   const js =
-    '<script>(function(){var box,img,cap,list=[],at=0;' +
+    // 같은 사진의 더 큰 원본이 블로그 이미지에 있으면 크게 볼 때 그것을 띄운다(지각 해시로 대조, 2026-12-03).
+    '<script>(function(){var FULL={"/gal/j6.webp":"/gal/blog/korea-anigo-2027-comics-interview/1.webp","/gal/c2.webp":"/gal/blog/224279361745/2.webp","/gal/c3.webp":"/gal/blog/224277045383/7.webp"};var box,img,cap,list=[],at=0;' +
     'function build(){box=document.createElement("div");box.className="glb";box.setAttribute("role","dialog");box.setAttribute("aria-modal","true");' +
     'box.innerHTML=\'<button class="x" type="button" aria-label="닫기">&times;</button><button class="pv" type="button" aria-label="이전">&#8249;</button><button class="nx" type="button" aria-label="다음">&#8250;</button><figure><img alt=""><figcaption></figcaption></figure>\';' +
     'document.body.appendChild(box);img=box.querySelector("img");cap=box.querySelector("figcaption");' +
     'box.addEventListener("click",function(e){var t=e.target;if(t.closest(".pv"))return go(-1);if(t.closest(".nx"))return go(1);if(t===img)return;close()});}' +
     'function show(){var i=list[at];img.onload=function(){var w=img.naturalWidth;img.style.width="";img.style.maxWidth="min(100%,"+Math.round(w*1.6)+"px)"};' +
-    'img.src=i.currentSrc||i.src;img.alt=i.alt||"";cap.textContent=i.alt||"";' +
+    'img.src=FULL[i.getAttribute("src")]||i.currentSrc||i.src;img.alt=i.alt||"";cap.textContent=i.alt||"";' +
     'box.querySelector(".pv").style.display=box.querySelector(".nx").style.display=list.length>1?"":"none"}' +
     'function go(d){at=(at+d+list.length)%list.length;show()}' +
     'function close(){box.classList.remove("on");document.documentElement.style.overflow=""}' +
