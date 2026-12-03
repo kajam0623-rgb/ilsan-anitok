@@ -826,8 +826,7 @@ const heroSlide =
   ).join('') +
   '</span>' +
   '<span data-hx="copy">' +
-  '<span data-hx="kick"><i></i>2027학년도 대학 수시 · 고교 입시</span>' +
-  '<span data-hx="l"><span style="--i:0">일산애니톡</span></span>' +
+  '<span data-hx="l"><span style="--i:0">일산애니톡 만화애니학원</span></span>' +
   '<span data-hx="big"><span style="--i:1"><b>2027</b> 합격</span></span>' +
   '<span data-hx="rows">' +
   HX_ROWS.map(
