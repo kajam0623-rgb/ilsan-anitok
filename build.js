@@ -756,7 +756,13 @@ swapAll('2026 합격생 명단 보러가기 →', '2027 합격생 명단 보러�
     ANIGO_2027 +
       "  ['2027', '경기대학교 애니메이션과', '', ''],\n" +
       "  ['2027', '상명대학교 디지털만화영상', '', ''],\n" +
-      "  ['2027', '서울웹툰애니고', '', ''],\n",
+      "  ['2027', '서울웹툰애니고 만화애니과', '김 · 윤', ''],\n" +
+      // 2027 추가 합격 (학원 전달 2026-12-03). 이름은 받은 사람만 적는다.
+      "  ['2027', '목원대학교 게임과', '이 · 현', ''],\n" +
+      "  ['2027', '대진대학교 게임과', '', ''],\n" +
+      "  ['2027', '계원예술대학교 자유전공', '', ''],\n" +
+      "  ['2027', 'SWA 웹툰아카데미', '', ''],\n" +
+      "  ['2027', 'SWA 웹툰아카데미', '', ''],\n",
     1
   );
   // 이름이 비면 오른쪽 칸이 빈 span 으로 남는다. 줄 모양이 흐트러지지 않게 그대로 둔다.
@@ -2611,6 +2617,49 @@ const OR = { sun: '#F76707', ember: '#D9480F', deep: '#B23A0A', peach: '#FFE8D6'
     `html body .rail .pri{background:${OR.sun}!important}` +
     `html body aside[data-rail] > a.pri{background:${OR.sun}!important}` +
     `header a[data-cta="booking"]{color:${OR.ember}!important}`;
+  const last = template.lastIndexOf('</style>');
+  template = template.slice(0, last) + css + template.slice(last);
+}
+// ── 프리미엄 미니멀 (2026-12-03 시안: '외국 사이트처럼 깔끔 · 심플 · 고급') ──
+// 상자(카드)를 걷고 얇은 선과 여백으로 나눈다. 그림자 없음, 모서리 0~2px,
+// 제목은 한 단계 가볍게, 바탕은 흰색 + 아주 옅은 웜 그레이. 오렌지는 버튼과 강조에만.
+{
+  const HAIR = 'rgba(28,25,22,.14)';
+  template = template
+    // 미색 카드(테두리 + 둥근 모서리) → 위쪽 얇은 선 한 줄
+    .replace(/background:#FBFAF7;border:1px solid (?:rgba\(28,25,22,0\.0\d\)|#232326);((?:color:#1C1A18;)?)border-radius:1\dpx;/g,
+      (m, c) => `background:transparent;border:0;border-top:1px solid ${HAIR};${c}border-radius:0;`)
+    .replace(/background:#FFFFFF;border:1px solid rgba\(28,25,22,0\.08\);border-radius:12px;/g,
+      `background:transparent;border:0;border-top:1px solid ${HAIR};border-radius:0;`)
+    .replace(/display:block;background:#FBFAF7;border:1px solid #232326;border-radius:12px;/g,
+      `display:block;background:transparent;border:0;border-top:1px solid ${HAIR};border-radius:0;`)
+    // 흰 카드(실적 · 오시는 길) → 굵은 윗선 하나
+    .replace(/background:#FFFFFF;color:#111111;border-radius:12px;padding:28px 22px;/g,
+      'background:transparent;color:#111111;border-radius:0;border-top:1px solid #1F1B17;padding:26px 0 0;')
+    .replace(/background:#FFFFFF;color:#111111;border-radius:12px;padding:32px 24px;/g,
+      'background:transparent;color:#111111;border-radius:0;border-top:1px solid #1F1B17;padding:30px 8px 0;')
+    // 그림자 걷기
+    .replace(/;box-shadow:0 30px 70px rgba\(0,0,0,\.45\)/g, '')
+    // 바탕: 오렌지 기운 크림 → 흰색 / 아주 옅은 웜 그레이
+    .replace(/#FFF8F1/gi, '#FFFFFF')
+    .replace(/255,248,241/g, '255,255,255')
+    .replace(/#FFF1E4/gi, '#F7F5F2')
+    // 넓힌 본문(1380px)이 1440px 화면에서 오른쪽 사이드 탭에 덮인다. 좌우 90px 씩은 비워 둔다.
+    .split('max-width:1380px').join('max-width:min(1380px,calc(100vw - 180px))');
+  const css =
+    // 머리글: 흰 바탕 + 먹색 글자, 오렌지는 예약 버튼에만
+    'header{background:#FFFFFF!important;box-shadow:0 1px 0 rgba(28,25,22,.1)!important;color:#1F1B17!important}' +
+    'header a,header span,header div{color:#1F1B17!important}' +
+    'header a[data-cta="booking"]{background:#D9480F!important;color:#FFFFFF!important;border-color:#D9480F!important;border-radius:2px!important}' +
+    'header [data-mobilenav] span{background:#1F1B17!important;box-shadow:0 -7px 0 #1F1B17,0 7px 0 #1F1B17!important}' +
+    // 제목은 한 단계 가볍게, 크게
+    'main h2,section h2{font-weight:700!important;letter-spacing:-.03em!important}' +
+    // 버튼 모서리
+    'section a[data-cta],[data-herobar] a{border-radius:2px!important}' +
+    // 썸네일 모서리
+    '[data-galgrid] figure > div{border-radius:2px!important}' +
+    // 합격 명단: 칸 사이 간격 대신 줄
+    '[data-passgrid]{gap:0 40px!important}';
   const last = template.lastIndexOf('</style>');
   template = template.slice(0, last) + css + template.slice(last);
 }
