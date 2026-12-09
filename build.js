@@ -2660,7 +2660,14 @@ const OR = { sun: '#F76707', ember: '#D9480F', deep: '#B23A0A', peach: '#FFE8D6'
     // 썸네일 모서리
     '[data-galgrid] figure > div{border-radius:2px!important}' +
     // 합격 명단: 칸 사이 간격 대신 줄
-    '[data-passgrid]{gap:0 40px!important}';
+    '[data-passgrid]{gap:0 40px!important}' +
+    // 휴대폰 첫 화면: 흐리게 깔린 작품 3장은 세로 이음선만 글자 위로 지나가 깨져 보였다(2026-12-09).
+    // 휴대폰에서는 작품 배경을 빼고 흰 바탕의 글자 화면으로 둔다.
+    '@media (max-width:760px){[data-hx=works]{display:none!important}' +
+    '[data-heroslide]::after{display:none!important}[data-heroslide]{background:#FFFFFF!important}' +
+    // 큰 '2027 합격'은 화면 폭에 맞춰 줄인다(320px 폰에서 '합격'이 잘렸다).
+    '[data-hx=big]{font-size:min(19vw,104px)!important;white-space:nowrap}}' +
+    '@media (max-width:380px){[data-herobar] a{font-size:14px!important;padding-left:6px!important;padding-right:6px!important;letter-spacing:-.04em!important}}';
   const last = template.lastIndexOf('</style>');
   template = template.slice(0, last) + css + template.slice(last);
 }
