@@ -2645,7 +2645,8 @@ const OR = { sun: '#F76707', ember: '#D9480F', deep: '#B23A0A', peach: '#FFE8D6'
     .replace(/255,248,241/g, '255,255,255')
     .replace(/#FFF1E4/gi, '#F7F5F2')
     // 넓힌 본문(1380px)이 1440px 화면에서 오른쪽 사이드 탭에 덮인다. 좌우 90px 씩은 비워 둔다.
-    .split('max-width:1380px').join('max-width:min(1380px,calc(100vw - 180px))');
+    .split('max-width:1380px').join('max-width:min(1380px,max(calc(100vw - 180px),min(100%,860px)))');
+    // ↑ 2026-12-09: 휴대폰(사이드 탭이 없는 860px 이하)에서는 위 식이 100% 가 되어 좁아지지 않는다.
   const css =
     // 머리글: 흰 바탕 + 먹색 글자, 오렌지는 예약 버튼에만
     'header{background:#FFFFFF!important;box-shadow:0 1px 0 rgba(28,25,22,.1)!important;color:#1F1B17!important}' +
@@ -2659,7 +2660,14 @@ const OR = { sun: '#F76707', ember: '#D9480F', deep: '#B23A0A', peach: '#FFE8D6'
     // 썸네일 모서리
     '[data-galgrid] figure > div{border-radius:2px!important}' +
     // 합격 명단: 칸 사이 간격 대신 줄
-    '[data-passgrid]{gap:0 40px!important}';
+    '[data-passgrid]{gap:0 40px!important}' +
+    // 휴대폰 첫 화면: 흐리게 깔린 작품 3장은 세로 이음선만 글자 위로 지나가 깨져 보였다(2026-12-09).
+    // 휴대폰에서는 작품 배경을 빼고 흰 바탕의 글자 화면으로 둔다.
+    '@media (max-width:760px){[data-hx=works]{display:none!important}' +
+    '[data-heroslide]::after{display:none!important}[data-heroslide]{background:#FFFFFF!important}' +
+    // 큰 '2027 합격'은 화면 폭에 맞춰 줄인다(320px 폰에서 '합격'이 잘렸다).
+    '[data-hx=big]{font-size:min(19vw,104px)!important;white-space:nowrap}}' +
+    '@media (max-width:380px){[data-herobar] a{font-size:14px!important;padding-left:6px!important;padding-right:6px!important;letter-spacing:-.04em!important}}';
   const last = template.lastIndexOf('</style>');
   template = template.slice(0, last) + css + template.slice(last);
 }
