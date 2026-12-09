@@ -2645,7 +2645,8 @@ const OR = { sun: '#F76707', ember: '#D9480F', deep: '#B23A0A', peach: '#FFE8D6'
     .replace(/255,248,241/g, '255,255,255')
     .replace(/#FFF1E4/gi, '#F7F5F2')
     // 넓힌 본문(1380px)이 1440px 화면에서 오른쪽 사이드 탭에 덮인다. 좌우 90px 씩은 비워 둔다.
-    .split('max-width:1380px').join('max-width:min(1380px,calc(100vw - 180px))');
+    .split('max-width:1380px').join('max-width:min(1380px,max(calc(100vw - 180px),min(100%,860px)))');
+    // ↑ 2026-12-09: 휴대폰(사이드 탭이 없는 860px 이하)에서는 위 식이 100% 가 되어 좁아지지 않는다.
   const css =
     // 머리글: 흰 바탕 + 먹색 글자, 오렌지는 예약 버튼에만
     'header{background:#FFFFFF!important;box-shadow:0 1px 0 rgba(28,25,22,.1)!important;color:#1F1B17!important}' +

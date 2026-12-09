@@ -12,6 +12,17 @@
       "permanent": false
     },
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "(?<vhost>.*)\\.vercel\\.app"
+        }
+      ],
+      "destination": "https://ilsan.anitok.com/",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
       "has": [
         {
