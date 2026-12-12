@@ -3,12 +3,12 @@
   "redirects": [
     {
       "source": "/dec13",
-      "destination": "/#seminar",
+      "destination": "/#consult",
       "permanent": false
     },
     {
       "source": "/dec13/",
-      "destination": "/#seminar",
+      "destination": "/#consult",
       "permanent": false
     },
     {

@@ -80,7 +80,9 @@ const TRIAL_NOTE = '무료 체험 · 고등반 2회 · 주니어반 · 성인취
 // until 이 지나면 빌드는 설명회를 통째로 빼고, 이미 배포된 페이지도 그날 밤
 // 자정(한국 시간)이 넘으면 스스로 숨긴다.
 const SEMINAR = {
-  until: '2026-12-13T23:59:59+09:00',
+  // 2026-12-13 아침 원장 요청으로 설명회 안내를 내렸다. 그 자리는 상시 '전문가 1:1
+  // 무료 상담' 칸(CONSULT)이 대신한다. 다시 띄우려면 until 을 행사 날 밤으로 되돌린다.
+  until: '2026-12-13T00:00:00+09:00',
   // 2026-12-13 은 일요일이다(작업 지시서의 '(토)' 는 잘못 적힌 것, 원장 확인 2026-11-27).
   dateLabel: '12월 13일(일)',
   // 진행 순서대로 둔다: 오후 2시 애니고 · 예고, 오후 4시 고1 · 2 · 3 미대 입시.
@@ -865,8 +867,8 @@ const heroBar =
   (seminarOn
     ? `<a href="#seminar" ${SEM_ATTR} data-cta="seminar" data-loc="hero" data-hb="pri">` +
       `${escHtml(SEMINAR.dateLabel.replace(/\(.\)$/, ''))} 입시설명회 신청</a>`
-    : '') +
-  `<a href="${TRIAL_URL || '{{ bookingUrl }}'}" target="_blank" rel="noopener" data-cta="trial" data-loc="hero" data-hb="${seminarOn ? 'sub' : 'pri'}">` +
+    : '<a href="#consult" data-cta="consult" data-loc="hero" data-hb="pri">전문가 1:1 무료 상담</a>') +
+  `<a href="${TRIAL_URL || '{{ bookingUrl }}'}" target="_blank" rel="noopener" data-cta="trial" data-loc="hero" data-hb="sub">` +
   '무료 체험 신청<small>고등반 2회 · 주니어 · 취미반 1회</small></a>' +
   '</div>';
 
@@ -983,7 +985,34 @@ const midBand =
     ? `<a href="#seminar" ${SEM_ATTR} data-cta="seminar" data-loc="classes-band" ` +
       'style="display:inline-flex;align-items:center;padding:15px 28px;border:1px solid rgba(255,255,255,.7);color:#FFFFFF;font-size:15px;font-weight:700;border-radius:999px;text-decoration:none">' +
       `${escHtml(SEMINAR.dateLabel)} 입시설명회</a>`
-    : '') +
+    : '<a href="#consult" data-cta="consult" data-loc="classes-band" ' +
+      'style="display:inline-flex;align-items:center;padding:15px 28px;border:1px solid rgba(255,255,255,.7);color:#FFFFFF;font-size:15px;font-weight:700;border-radius:999px;text-decoration:none">' +
+      '전문가 1:1 무료 상담</a>') +
+  '</div></div></section>';
+
+// ── 전문가 1:1 무료 상담 (2026-12-13) ─────────────────────────────────────────
+// 설명회 칸이 있던 자리(히어로 바로 뒤)에 늘 서 있는 상담 안내. 설명회가 다시 열리면
+// (seminarOn) 설명회가 이 자리를 쓰고 이 칸은 빠진다. 신청 통로는 사이트의 다른
+// 버튼과 같다: 네이버 예약(무료상담 상품) · 전화 · 카카오톡 채널.
+const consultSection =
+  '<section id="consult" data-consult="1" style="scroll-margin-top:72px;background:#0F0F11;' +
+  'padding:clamp(84px,10vw,140px) clamp(20px,4vw,48px)">' +
+  '<div style="max-width:1200px;margin:0 auto">' +
+  '<div style="font-size:12px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:#8C8C8C">Free Consultation</div>' +
+  '<h2 style="margin:14px 0 0;font-size:clamp(26px,3vw,36px);letter-spacing:-.04em;font-weight:800;word-break:keep-all">전문가 1:1 무료 상담</h2>' +
+  '<div style="margin-top:40px;background:#1A1A1D;border:1px solid rgba(255,255,255,.08);border-radius:16px;' +
+  'padding:clamp(24px,3vw,34px);text-align:left">' +
+  '<p style="margin:0;font-size:clamp(17px,1.8vw,19px);font-weight:700;line-height:1.6;word-break:keep-all">' +
+  '입시 준비든 취미든, 지금 그림을 보고 어디서부터 시작하면 좋을지 전문가가 1:1로 함께 봅니다.</p>' +
+  '<p style="margin:10px 0 0;font-size:15px;line-height:1.7;color:#C9C9C9;word-break:keep-all">' +
+  '입시 방향, 반 선택, 포트폴리오 준비까지 궁금한 점을 편하게 물어보세요. 상담은 언제든 무료로 진행됩니다.</p>' +
+  `<p style="margin:18px 0 0;font-size:14px;color:#8C8C8C;word-break:keep-all">상담 시간 ${escHtml(CONTACT.hours)} (${escHtml(CONTACT.closed)})</p>` +
+  '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:24px">' +
+  '<a href="{{ bookingUrl }}" target="_blank" rel="noopener" data-cta="booking" data-loc="consult" ' +
+  'style="display:inline-flex;align-items:center;gap:8px;padding:12px 22px;background:#BD0D16;color:#FFFFFF;' +
+  'font-size:14px;font-weight:800;border-radius:999px;text-decoration:none;white-space:nowrap">네이버 예약으로 상담 신청 →</a>' +
+  '</div>' +
+  '<div style="margin-top:10px">' + contactChips('consult') + '</div>' +
   '</div></div></section>';
 
 seo(/(<section id="top" style="[^"]*">)/, (_, a) => a + '\n    ' + heroSlide + heroBar);
@@ -991,6 +1020,14 @@ seo(
   /<div (style="position:absolute;bottom:26px;left:50%;transform:translateX\(-50%\);width:22px;height:34px;)/,
   (_, s) => '<div data-scrollhint="1" ' + s
 );
+if (!seminarOn) {
+  // 설명회가 없을 때는 같은 자리(#top 바로 뒤)에 상담 칸을 둔다.
+  const topAt = template.indexOf('<section id="top"');
+  const topEnd = template.indexOf('</section>', topAt);
+  if (topAt < 0 || topEnd < 0) throw new Error('상담: 히어로 끝을 찾지 못했다');
+  template = template.slice(0, topEnd + 10) + '\n\n  ' + consultSection + template.slice(topEnd + 10);
+  seoEdits++;
+}
 if (seminarOn) {
   // #top 이 닫히는 자리 바로 뒤. 히어로 안에는 다른 section 이 없다.
   const topAt = template.indexOf('<section id="top"');
